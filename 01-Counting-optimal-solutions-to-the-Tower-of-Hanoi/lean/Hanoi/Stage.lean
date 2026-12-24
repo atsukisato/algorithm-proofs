@@ -25,7 +25,7 @@ def maxThrough (f : Nat → Nat) : Nat → Nat
 
 noncomputable def fourMax (j : Nat) : Nat := maxThrough (fourCount j) (j+1)
 
-private theorem le_maxThrough (f : Nat → Nat) {r m : Nat} (h : r ≤ m) :
+theorem le_maxThrough (f : Nat → Nat) {r m : Nat} (h : r ≤ m) :
     f r ≤ maxThrough f m := by
   induction h with
   | refl =>
@@ -34,7 +34,7 @@ private theorem le_maxThrough (f : Nat → Nat) {r m : Nat} (h : r ≤ m) :
     | succ r => exact Nat.le_max_right _ _
   | step _ ih => exact Nat.le_trans ih (Nat.le_max_left _ _)
 
-private theorem maxThrough_attained (f : Nat → Nat) (m : Nat) :
+theorem maxThrough_attained (f : Nat → Nat) (m : Nat) :
     ∃ r, r ≤ m ∧ maxThrough f m = f r := by
   induction m with
   | zero => exact ⟨0, Nat.le_refl _, rfl⟩

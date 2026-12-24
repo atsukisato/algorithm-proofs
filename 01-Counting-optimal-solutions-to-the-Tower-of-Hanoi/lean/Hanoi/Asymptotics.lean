@@ -2,7 +2,7 @@ module
 public import Hanoi.Stage
 
 /-!
-The remaining general theorem as an integer proposition. We use strict
+The general theorem on the stage scale as an integer proposition. We use strict
 rational cuts so that no library of real numbers is needed. The translation
 from the paper's scale to the stage scale is explained in the README.
 -/
@@ -41,8 +41,8 @@ def constantAbove (f : Nat → Nat) (a b : Nat) : Prop :=
   ∃ j, 42 ≤ j ∧ 2^(a * 2^j) < (f j)^b
 
 /-- Full statement on the stage scale. FourPeg proves the case p = 4
-assuming optimal split lengths. The paper identifies the cuts for every
-fixed p ≥ 4. Neither the eventual threshold nor the witnessing stages are
+assuming optimal split lengths. Main derives both cuts for every fixed
+p ≥ 4 from the length formula and the interleaving bound. Neither the eventual threshold nor the witnessing stages are
 required to be uniform in p. -/
 def SharpAsymptotics : Prop :=
   ∀ p, 4 ≤ p → ∀ a b, 0 < b →

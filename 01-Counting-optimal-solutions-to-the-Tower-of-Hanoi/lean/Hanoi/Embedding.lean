@@ -70,31 +70,32 @@ theorem segment_embed {p n q m : Nat} (E : State n → State m) (I : Fin n → F
 /-- Place the m smallest disks on y and the remaining b disks on z. -/
 def parked (m b y z : Nat) : State (m+b) := fun i => if i.val < m then y else z
 
-private def swapSpare (a x : Nat) : Nat :=
-  if x = a then 3 else if x = 3 then a else x
+private def swapSpare (p a x : Nat) : Nat :=
+  if x = a then p else if x = p then a else x
 
-private theorem swapSpare_inj {a x y : Nat} (h : swapSpare a x = swapSpare a y) : x = y := by
+private theorem swapSpare_inj {p a x y : Nat} (h : swapSpare p a x = swapSpare p a y) : x = y := by
   grind [swapSpare]
 
-private def sparePeg (a : Nat) (ha : a < 4) (d : Fin 4) : Fin 4 :=
-  ⟨swapSpare a d.val, by grind [swapSpare]⟩
+private def sparePeg {p : Nat} (a : Nat) (ha : a < p+1) (d : Fin (p+1)) : Fin (p+1) :=
+  ⟨swapSpare p a d.val, by grind [swapSpare]⟩
 
-private def smallBoard {m : Nat} (b a z : Nat) (s : State m) : State (m+b) :=
-  fun j => if h : j.val < m then swapSpare a (s ⟨j.val,h⟩) else z
+private def smallBoard (p : Nat) {m : Nat} (b a z : Nat) (s : State m) : State (m+b) :=
+  fun j => if h : j.val < m then swapSpare p a (s ⟨j.val,h⟩) else z
 
-private theorem smallBoard_at {m : Nat} (b a z : Nat) (s : State m) (i : Fin m) :
-    smallBoard b a z s (i.castAdd b) = swapSpare a (s i) := by
+private theorem smallBoard_at (p : Nat) {m : Nat} (b a z : Nat) (s : State m) (i : Fin m) :
+    smallBoard p b a z s (i.castAdd b) = swapSpare p a (s i) := by
   simp [smallBoard, i.isLt]
 
-private theorem smallBoard_const (m b a z y : Nat) :
-    smallBoard b a z (fun _ : Fin m => y) = parked m b (swapSpare a y) z := by
+private theorem smallBoard_const (p m b a z y : Nat) :
+    smallBoard p b a z (fun _ : Fin m => y) = parked m b (swapSpare p a y) z := by
   funext j
   simp [smallBoard, parked]
 
-private theorem smallBoard_step {m : Nat} (b a z : Nat) (ha : a < 4)
-    (s : State m) (i : Fin m) (d : Fin 4) (h : legal s i d) :
-    legal (smallBoard b a z s) (i.castAdd b) (sparePeg a ha d) ∧
-    move (smallBoard b a z s) (i.castAdd b) (sparePeg a ha d) = smallBoard b a z (move s i d) := by
+private theorem smallBoard_step {p m : Nat} (b a z : Nat) (ha : a < p+1)
+    (s : State m) (i : Fin m) (d : Fin (p+1)) (h : legal s i d) :
+    legal (smallBoard p b a z s) (i.castAdd b) (sparePeg a ha d) ∧
+    move (smallBoard p b a z s) (i.castAdd b) (sparePeg a ha d) =
+      smallBoard p b a z (move s i d) := by
   constructor
   · unfold legal
     rw [smallBoard_at]
@@ -113,7 +114,8 @@ private theorem smallBoard_step {m : Nat} (b a z : Nat) (ha : a < 4)
       by_cases hu : u = i
       · rw [hu]
         simp [move, sparePeg]
-      · have hne : u.castAdd b ≠ i.castAdd b := fun e => hu (Fin.ext (congrArg (fun x : Fin (m+b) => x.val) e))
+      · have hne : u.castAdd b ≠ i.castAdd b :=
+          fun e => hu (Fin.ext (congrArg (fun x : Fin (m+b) => x.val) e))
         simp [hne, move, hu]
     · have hne : j ≠ i.castAdd b := by
         intro e
@@ -124,45 +126,47 @@ private theorem smallBoard_step {m : Nat} (b a z : Nat) (ha : a < 4)
 
 /-- A shortest-path count on the small disks can be used at both ends
 of a three-phase construction. The bound holds for any length k. -/
-theorem lift_small (m b k : Nat) :
-    countAt 4 m k ≤ segment 4 k (fun _ : Fin (m+b) => 0) (parked m b 3 0) ∧
-    countAt 4 m k ≤ ways 4 k (parked m b 3 1) := by
-  have aux (a z : Nat) (ha : a < 4) :
-      countAt 4 m k ≤ segment 4 k (parked m b (swapSpare a 0) z) (parked m b (swapSpare a 1) z) := by
-    have h := segment_embed (smallBoard (m := m) b a z) (Fin.castAdd b) (sparePeg a ha)
+theorem lift_small_many {p : Nat} (hp : 3 ≤ p) (m b k : Nat) :
+    countAt (p+1) m k ≤ segment (p+1) k (fun _ : Fin (m+b) => 0) (parked m b p 0) ∧
+    countAt (p+1) m k ≤ ways (p+1) k (parked m b p 1) := by
+  have aux (a z : Nat) (ha : a < p+1) :
+      countAt (p+1) m k ≤ segment (p+1) k
+        (parked m b (swapSpare p a 0) z) (parked m b (swapSpare p a 1) z) := by
+    have h := segment_embed (smallBoard p (m := m) b a z) (Fin.castAdd b) (sparePeg a ha)
       (fun _ _ e => Fin.ext (congrArg (fun x : Fin (m+b) => x.val) e))
       (fun _ _ e => Fin.ext (swapSpare_inj (Fin.val_eq_of_eq e)))
       (smallBoard_step b a z ha) k (fun _ => 0) (fun _ => 1)
     rw [segment_to_target, smallBoard_const, smallBoard_const] at h
     exact h
 
-  have left := aux 1 0 (by decide)
-  have right := aux 0 1 (by decide)
+  have left := aux 1 0 (by omega)
+  have right := aux 0 1 (by omega)
   have same (z : Nat) : parked m b z z = fun _ => z := by
     funext j
     simp [parked]
-  change countAt 4 m k ≤ segment 4 k (parked m b 0 0) (parked m b 3 0) at left
-  change countAt 4 m k ≤ segment 4 k (parked m b 3 1) (parked m b 1 1) at right
+  have h₀ : 0 ≠ p := by omega
+  have h₁ : 1 ≠ p := by omega
+  simp only [swapSpare, h₀, h₁, Nat.zero_ne_one, Nat.one_ne_zero, ↓reduceIte] at left right
   rw [same] at left
   rw [same, segment_to_target] at right
   exact ⟨left, right⟩
 
-/-- Reserve peg 3 even on states with out-of-range peg labels. -/
-private def largePeg (x : Nat) : Nat := if x < 3 then x else x + 1
+/-- Reserve peg p even on states with out-of-range peg labels. -/
+private def largePeg (p x : Nat) : Nat := if x < p then x else x + 1
 
-private theorem largePeg_ne (x : Nat) : largePeg x ≠ 3 := by
+private theorem largePeg_ne (p x : Nat) : largePeg p x ≠ p := by
   unfold largePeg
   split <;> omega
 
-private theorem largePeg_inj {x y : Nat} (h : largePeg x = largePeg y) : x = y := by
+private theorem largePeg_inj {p x y : Nat} (h : largePeg p x = largePeg p y) : x = y := by
   unfold largePeg at h
   split at h <;> split at h <;> omega
 
-private def largeState (m : Nat) {b : Nat} (s : State b) : State (m+b) :=
-  fun i => if _h : i.val < m then 3 else largePeg (s ⟨i.val-m, by omega⟩)
+private def largeState (p m : Nat) {b : Nat} (s : State b) : State (m+b) :=
+  fun i => if _h : i.val < m then p else largePeg p (s ⟨i.val-m, by omega⟩)
 
-private theorem largeState_at (m : Nat) {b : Nat} (s : State b) (i : Fin b) :
-    largeState m s (Fin.natAdd m i) = largePeg (s i) := by
+private theorem largeState_at (p m : Nat) {b : Nat} (s : State b) (i : Fin b) :
+    largeState p m s (Fin.natAdd m i) = largePeg p (s i) := by
   simp [largeState, show ¬ m + i.val < m by omega]
 
 private theorem largeState_index {m b : Nat} (j : Fin (m+b)) (h : ¬ j.val < m) :
@@ -171,20 +175,20 @@ private theorem largeState_index {m b : Nat} (j : Fin (m+b)) (h : ¬ j.val < m) 
   simp only [Fin.val_natAdd]
   omega
 
-private theorem largeState_step (m : Nat) {b : Nat} (s : State b) (i : Fin b)
-    (a : Fin 3) (h : legal s i a) :
-    legal (largeState m s) (Fin.natAdd m i) a.castSucc ∧
-    move (largeState m s) (Fin.natAdd m i) a.castSucc = largeState m (move s i a) := by
-  have ha : largePeg a.val = a.castSucc.val := ite_eq_left a.isLt
+private theorem largeState_step (m : Nat) {p b : Nat} (s : State b) (i : Fin b)
+    (a : Fin p) (h : legal s i a) :
+    legal (largeState p m s) (Fin.natAdd m i) a.castSucc ∧
+    move (largeState p m s) (Fin.natAdd m i) a.castSucc = largeState p m (move s i a) := by
+  have ha : largePeg p a.val = a.castSucc.val := ite_eq_left a.isLt
   constructor
   · unfold legal
     rw [largeState_at, ← ha]
     refine ⟨fun he => h.1 (largePeg_inj he), ?_⟩
     intro j hj
     by_cases hsmall : j.val < m
-    · have he : largeState m s j = 3 := dite_eq_left hsmall
+    · have he : largeState p m s j = p := dite_eq_left hsmall
       rw [he]
-      exact ⟨Ne.symm (largePeg_ne _), Ne.symm (largePeg_ne _)⟩
+      exact ⟨Ne.symm (largePeg_ne p _), Ne.symm (largePeg_ne p _)⟩
     obtain ⟨w, rfl⟩ := largeState_index j hsmall
     rw [largeState_at]
     have hw : w < i := by
@@ -211,30 +215,47 @@ private theorem largeState_step (m : Nat) {b : Nat} (s : State b) (i : Fin b)
       rw [largeState_at]
       simp only [move, ite_eq_right hne, ite_eq_right he, largeState_at]
 
-/-- Lift any three-peg transfer by leaving the m smallest disks on peg 3. -/
-theorem lift_large (m b k : Nat) :
-    countAt 3 b k ≤ segment 4 k (parked m b 3 0) (parked m b 3 1) := by
-  have bound := segment_embed (largeState m (b := b)) (Fin.natAdd m)
-    (fun a : Fin 3 => a.castSucc)
+/-- Lift any p-peg transfer by leaving the m smallest disks on peg p. -/
+theorem lift_large_many {p : Nat} (hp : 3 ≤ p) (m b k : Nat) :
+    countAt p b k ≤ segment (p+1) k (parked m b p 0) (parked m b p 1) := by
+  have bound := segment_embed (largeState p m (b := b)) (Fin.natAdd m)
+    (fun a : Fin p => a.castSucc)
     (fun _ _ h => Fin.ext (Nat.add_left_cancel (congrArg Fin.val h)))
-    (fun _ _ h => Fin.ext (congrArg (fun a : Fin 4 => a.val) h))
+    (fun _ _ h => Fin.ext (congrArg (fun a : Fin (p+1) => a.val) h))
     (largeState_step m) k (fun _ => 0) (fun _ => 1)
   rw [segment_to_target] at bound
-  have tower (x : Nat) (hx : x < 3) :
-      largeState m (b := b) (fun _ => x) = parked m b 3 x := by
+  have tower (x : Nat) (hx : x < p) :
+      largeState p m (b := b) (fun _ => x) = parked m b p x := by
     funext i
     simp [largeState, parked, largePeg, hx]
-  rw [tower 0 (by decide), tower 1 (by decide)] at bound
+  rw [tower 0 (by omega), tower 1 (by omega)] at bound
   exact bound
 
 /-- Concatenation through the parking peg counts a distinct path for
 each triple of shortest subpaths whenever the three lengths are optimal. -/
-theorem four_ge_split {m b i j : Nat} (hi : shortest 4 m i) (hj : shortest 3 b j)
-    (h : shortest 4 (m+b) (i+j+i)) : P 4 m ^ 2 * P 3 b ≤ P 4 (m+b) := by
+theorem many_ge_split {p m b i j : Nat} (hp : 3 ≤ p)
+    (hi : shortest (p+1) m i) (hj : shortest p b j)
+    (h : shortest (p+1) (m+b) (i+j+i)) : P (p+1) m ^ 2 * P p b ≤ P (p+1) (m+b) := by
   rw [P_eq_countAt hi, P_eq_countAt hj, Nat.pow_two, Nat.mul_right_comm]
-  obtain ⟨h₁,h₃⟩ := lift_small m b i
-  exact Nat.le_trans (Nat.mul_le_mul (Nat.mul_le_mul h₁ (lift_large m b j)) h₃)
-    (P_ge_three_segments h (parked m b 3 0) (parked m b 3 1))
+  obtain ⟨h₁,h₃⟩ := lift_small_many hp m b i
+  exact Nat.le_trans (Nat.mul_le_mul (Nat.mul_le_mul h₁ (lift_large_many hp m b j)) h₃)
+    (P_ge_three_segments h (parked m b p 0) (parked m b p 1))
+
+/-- Four-peg lifts of the first and last phases, parking on peg 3. -/
+theorem lift_small (m b k : Nat) :
+    countAt 4 m k ≤ segment 4 k (fun _ : Fin (m+b) => 0) (parked m b 3 0) ∧
+    countAt 4 m k ≤ ways 4 k (parked m b 3 1) :=
+  lift_small_many (p := 3) (by decide) m b k
+
+/-- Four-peg lift of the middle phase using pegs 0, 1 and 2. -/
+theorem lift_large (m b k : Nat) :
+    countAt 3 b k ≤ segment 4 k (parked m b 3 0) (parked m b 3 1) :=
+  lift_large_many (p := 3) (by decide) m b k
+
+/-- Four-peg specialization of the split lower bound. -/
+theorem four_ge_split {m b i j : Nat} (hi : shortest 4 m i) (hj : shortest 3 b j)
+    (h : shortest 4 (m+b) (i+j+i)) : P 4 m ^ 2 * P 3 b ≤ P 4 (m+b) :=
+  many_ge_split (p := 3) (by decide) hi hj h
 
 end Hanoi
 end

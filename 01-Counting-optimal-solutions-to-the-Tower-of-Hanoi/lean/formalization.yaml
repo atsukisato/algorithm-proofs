@@ -37,10 +37,11 @@ status:
   scope: >-
     The enumeration, positivity, and fixed-time identities are independent of
     the paper's asymptotics. The eight comparison targets cover the count,
-    fixed-time identities and conditional four-peg estimates. Separate proofs
-    derive the four-peg limiting cuts from optimal split lengths. The structural
-    lemma, the Python computation, the change of scale and the extension to
-    more pegs remain outside the formal results.
+    fixed-time identities and conditional four-peg estimates. Additional proofs
+    derive both stage-scale limits for every fixed peg count of at least
+    four, given optimal lengths and an upper bound on interleavings.
+    The structural proof of that bound, the Python computation and the
+    change of scale remain outside the formal results.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -62,11 +63,12 @@ automation:
 fidelity:
   divergences: >-
     The formalization fixes the source and goal to pegs 0 and 1. The path
-    count starts from legal moves. Stage bounds take the bit lengths and either FourStep or
-    the parking and split inequalities as inputs. The additional proof of
-    four_limits_of_lengths assumes FourOptimalLengths and works with strict
-    rational cuts. It is outside the eight comparison targets. The general
-    SharpAsymptotics proposition has no proof in this development.
+    count starts from legal moves. Stage bounds use the bit lengths and
+    either FourStep or the parking and split inequalities. Beyond the eight
+    comparison targets, sharp_of_interleavings derives SharpAsymptotics
+    from OptimalLengths and InterleavingBound. It uses rational cuts and
+    propagates intervals of offsets. The theorem universal_brackets adds
+    FourUpper and FourBits to obtain the six-decimal bounds.
 review:
   status: "self-assessed"
   reviewers: []

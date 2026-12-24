@@ -10,7 +10,7 @@ The [MIT license](LICENSE) covers this repository, including the manuscripts.
 
 For every fixed number of pegs $p\ge 4$, the normalized logarithm of the number of shortest solutions has the same two sharp limiting values, approximately $0.948108$ and $2.301503$.
 
-The paper gives the asymptotic proof. Lean verifies the path count and derives the four-peg limits on the stage scale from optimal split lengths. Python computes the constants and checks small cases independently.
+The paper gives the asymptotic proof. Lean verifies the path count and proves the stage-scale limits for every fixed $p\ge4$ under the length formula and an upper bound on interleavings. Python computes the constants and checks small cases independently.
 
 Prepublication version · [Paper](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/paper/main.pdf) · [Lean](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/) · [Reproducible checks](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/#reproduction)
 

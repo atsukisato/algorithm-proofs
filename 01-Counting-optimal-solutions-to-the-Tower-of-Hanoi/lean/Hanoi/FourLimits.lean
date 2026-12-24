@@ -177,7 +177,7 @@ theorem four_margin {j i a b : Nat} (step : ∀ m, 42 ≤ m → FourLower m)
 
 /-- Choose a rational strictly above a/b, below c/d, and below e/(2f).
 The common denominator leaves space for both endpoint estimates. -/
-private theorem common_margin {a b c d e f : Nat} (hb : 0 < b)
+theorem common_margin {a b c d e f : Nat} (hb : 0 < b)
     (left : a*d < b*c) (right : 2*a*f < b*e) :
     ∃ u v : Nat, 0 < v ∧ a*v < b*u ∧ u*d < v*c ∧ 2*u*f < v*e := by
   let t := d + 2*f + 1

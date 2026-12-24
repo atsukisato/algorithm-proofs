@@ -8,3 +8,4 @@ public import Hanoi.Asymptotics
 public import Hanoi.Interior
 public import Hanoi.Overhead
 public import Hanoi.FourPeg
+public import Hanoi.Main

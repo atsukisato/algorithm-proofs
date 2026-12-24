@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Paper](../paper/main.pdf) · [Statements](Challenge.lean) · [Proof entry point](Solution.lean) · [Axiom audit](Audit.lean)
 
-Lean 4.36.0 verifies the path count and finite estimates. For four pegs it also proves both limiting identities on the stage scale, given optimal split lengths. **The sharp liminf and limsup for all fixed peg counts are proved in the paper. Their Lean formalization remains open.** The library depends only on the pinned Lean toolchain.
+Lean 4.36.0 verifies the path count and proves both stage-scale limit identities for every fixed $p\ge4$ under explicit hypotheses. [Main.lean](Hanoi/Main.lean) gives the general theorems `sharp_of_interleavings` and `universal_brackets`. The first uses the optimal length formula and an upper bound on the number of interleavings for five or more pegs. The second also uses the four-peg upper bound and stage-42 bit lengths. The library depends only on the pinned Lean toolchain.
 
 ## What is counted?
 
@@ -36,9 +36,9 @@ The last three rows involve $\log_2 P_4(\Delta_k+r)/2^k$, where $\Delta_k=k(k+1)
 - `FourBits` supplies the left bit length 4,169,821,264,014 and the maximum bit length 10,122,118,733,640 at stage 42. It requires a lower witness at offset 22 and an upper bound for all offsets 0 through 43. [constants.py](../checks/constants.py) computes these inputs. There is no Lean proof that the Python program computes the correct counts.
 - [Enclosures.lean](Hanoi/Enclosures.lean) checks the endpoint arithmetic with integers. [Interior.lean](Hanoi/Interior.lean) propagates the witness at offset 22 to every reachable offset. The interval bounds apply before taking any limit.
 
-## Four-peg limits and the general statement
+## Limits for all fixed peg counts
 
-[Asymptotics.lean](Hanoi/Asymptotics.lean) defines `SharpAsymptotics` as a proposition, with no axiom or proof attached. It uses rational comparisons to express the two limits. With $N=N_p(k)$, $W=W_p(k)$, and $D=\binom{k+p-4}{p-4}$ from Section 3, `above p k r a b` tests
+[Asymptotics.lean](Hanoi/Asymptotics.lean) defines the proposition `SharpAsymptotics` proved under the hypotheses below. It uses rational comparisons to express the two limits. With $N=N_p(k)$, $W=W_p(k)$, and $D=\binom{k+p-4}{p-4}$ from Section 3, `above p k r a b` tests
 
 $$
 \frac{\lfloor\log_2 P_p(N+r)\rfloor}{2^kD\,2^{r/W}}>\frac ab
@@ -49,16 +49,39 @@ Raising both sides to the power $W$ gives an integer comparison. The floor chang
 
 For a threshold $a/b$, `liminfAbove` asks whether some strictly larger rational is exceeded at every offset eventually. `limsupAbove` asks whether such a rational is exceeded at some offset in arbitrarily late stages. The strict margin handles equality at a rational endpoint. `SharpAsymptotics` identifies the two sets of thresholds with those for the suprema of the normalized four-peg left endpoints and maxima from stage 42 onward. By monotonicity in the paper these suprema are $A$ and $C$.
 
-### Additional solution theorems
+### Four-peg case
 
-The following proofs are included in the local kernel replay. They are outside the eight comparison targets in `comparator.json`.
+The proofs in this section and the next are included in the local kernel replay. They are outside the eight comparison targets in `comparator.json`.
 
 1. [Embedding.lean](Hanoi/Embedding.lean) proves `four_ge_split`. It assigns one spare peg to the smaller tower and embeds the large-disk transfer on the other three pegs. When the three minimum lengths add to the full minimum, this gives at least $P_4(m)^2P_3(b)$ distinct shortest transfers.
 2. [FourLimits.lean](Hanoi/FourLimits.lean) proves `four_sharp_asymptotics` from the lower bounds alone. A strict inequality at a fixed stage leaves a positive margin after taking the integer logarithm and propagating by repeated squaring. A maximizing offset stays fixed for the upper limit. For the lower limit the left endpoint covers small offsets and the preceding right endpoint supplies a factor of two for all remaining offsets.
 3. [FourPeg.lean](Hanoi/FourPeg.lean) proves `four_limits_of_lengths`, the two rational cut identities for $p=4$. Its only mathematical input is `FourOptimalLengths`. For each indicated split of every stage $k\ge43$, the minimum lengths $i$ and $j$ of the four- and three-peg subproblems satisfy that $i+j+i$ is optimal for the full tower. Section 1 obtains this from the Frame–Stewart length formula. The formal proof takes it as a hypothesis. The identities need no bit lengths or upper bound on interleavings.
 4. `four_limit_brackets` combines this result with `ParkBound`, the interleaving upper estimate `FourUpper` and `FourBits` to bound the two limiting cuts. The strict lower tests use one unit of slack in the ninth decimal place. The enclosures in the paper use the non-strict lower bound directly.
 
-The extension to $p\ge5$, the structural decomposition and the equivalence between the stage normalization and $f_p(n)$ are proved in the manuscript.
+### Adding a peg
+
+Let $L_{p,k}(r)=\lfloor\log_2 P_p(N_p(k)+r)\rfloor$. In [Main.lean](Hanoi/Main.lean) the two assumptions of `sharp_of_interleavings` are as follows.
+
+- `OptimalLengths T` says that $T$ gives the shortest lengths and satisfies the increment formula of Section 1. [LengthFormula.lean](Hanoi/LengthFormula.lean) derives the identity for every admissible split. [Embedding.lean](Hanoi/Embedding.lean) injects the three transfers into the larger puzzle for arbitrary peg counts. Together these give the lower bound for every split.
+- `InterleavingBound` is the upper estimate in Section 3. With $p\ge5$, for each stage $k\ge1$ and offset $r$, some admissible split $i+j=r$ gives an upper bound of $2^{M k^s}$ times the product of the three subproblem counts. The constants $M,s$ can depend on $p$. The manuscript proves the structural decomposition and bounds the length of an encoding.
+
+[LogProduct.lean](Hanoi/LogProduct.lean) accounts for rounding the three logarithms. For each admissible pair $i,j$ we have
+
+$$
+2L_{p,k-1}(i)+L_{p-1,k}(j)\le L_{p,k}(r).
+$$
+
+For at least one such pair the difference is at most $(M+3)k^s$. [Peak.lean](Hanoi/Peak.lean) applies this inequality to the left endpoints and the maxima separately. [UpperAverage.lean](Hanoi/UpperAverage.lean) and [PolynomialError.lean](Hanoi/PolynomialError.lean) show that any strict upper bound at $p-1$ pegs transfers to $p$ with arbitrarily small slack.
+
+For the lower bound, the Lean proof propagates a whole interval of offsets at once. A four-peg witness at offset $i$ and distance $l$ from its right endpoint gives the same strict lower bound, with some margin, on
+
+$$
+iD\le r\le W-lD
+$$
+
+at all sufficiently late stages. [LowerAverage.lean](Hanoi/LowerAverage.lean) splits that interval between the two subproblems. [Transfer.lean](Hanoi/Transfer.lean) inducts on the number of pegs. The identity $(p-3)W=(k+p-3)D$ in [StageSize.lean](Hanoi/StageSize.lean) makes $D/W$ tend to zero. For the upper limit, choose $r=iD$. For the lower limit, the witnesses from opposite endpoints cover the entire stage once $k$ is large enough. [Normalize.lean](Hanoi/Normalize.lean) handles the factor $2^{r/W}$, and [Sharp.lean](Hanoi/Sharp.lean) proves the two cut identities.
+
+`universal_brackets` combines them with `FourUpper` and `FourBits`. It derives the parking bound from feasible transfers. The strict cuts place the lower limit in $(0.948107585,0.948107665]$ and the upper limit in $(2.301503338,2.301503418]$. These suffice for the two reported six-decimal values. The paper gives slightly tighter closed intervals.
 
 ## Reproduction
 
@@ -69,9 +92,9 @@ lake --wfail build Solution Challenge
 lake env lean Audit.lean
 ```
 
-Both default targets must build without warnings. [Audit.lean](Audit.lean) lists 54 declarations. The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+Both default targets must build without warnings. [Audit.lean](Audit.lean) lists all 121 public solution theorems. The source check compares this list with the theorem headers in the solution modules. The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-For the complete local check from a trusted checkout run `../verify.sh`. [CheckStatements.lean](CheckStatements.lean) exports both modules with `leanexport` and compares the eight selected statements and definitions with Lake's comparison library. It checks axiom dependencies and replays the eight Challenge proofs and all 54 audited Solution declarations with `leanchecker` and `con-ron --verified`. All definitions are fixed, so `definition_names` in [comparator.json](comparator.json) is empty.
+For the complete local check from a trusted checkout run `../verify.sh`. [CheckStatements.lean](CheckStatements.lean) exports both modules with `leanexport` and compares the eight selected statements and definitions with Lake's comparison library. It checks axiom dependencies and replays the eight Challenge proofs and all 121 audited Solution declarations with `leanchecker` and `con-ron --verified`. All definitions are fixed, so `definition_names` in [comparator.json](comparator.json) is empty.
 
 To run the separate isolated Comparator on Linux with bubblewrap and user namespaces, use
 

@@ -20,6 +20,17 @@ def check():
     names = re.findall(r"^#print axioms (\S+)$", audit, re.MULTILINE)
     if len(set(names)) != len(names) or not set(targets).issubset(names):
         raise ValueError("Missing or duplicate declarations in Audit.lean")
+    # The solution uses one namespace and a single declaration per header.
+    # Keep the replay list in sync when adding a new module or theorem.
+    solution = [ROOT / "Solution.lean", *sorted((ROOT / "Hanoi").glob("*.lean"))]
+    public = {
+        "Hanoi." + name
+        for path in solution
+        for name in re.findall(r"^(?:public )?theorem (\S+)", path.read_text(encoding="utf-8"),
+                               re.MULTILINE)
+    }
+    if public != set(names):
+        raise ValueError(f"Audit.lean needs an update for {sorted(public ^ set(names))}")
     sources = [p for p in ROOT.rglob("*.lean") if ".lake" not in p.parts]
     # Reject placeholders even in a private, unused declaration. This is a
     # conservative text check. The exported dependencies are checked by Lake.
