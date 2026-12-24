@@ -1,0 +1,40 @@
+# {{title}}
+
+**Draft.** TODO: Give the main result in one sentence, including its assumptions.
+
+{{links}}
+
+## Problem and result
+
+TODO: Define the input, allowed operations, output, cost model, and quantifiers.
+State the bound and the parameter range where it holds.
+
+## What changed
+
+TODO: Cite the closest prior result and compare the guarantees under the same assumptions.
+Explain the bottleneck, the idea that removes it, and one small example.
+State what remains open.
+
+## Evidence by claim
+
+| Claim | Assumptions or range | Proof, Lean declaration, or check | Limits |
+| --- | --- | --- | --- |
+| TODO: Theorem or observation | TODO | TODO: Link to the exact section or file and name | TODO |
+
+## Reproduction
+
+TODO: Give commands from this directory, prerequisites, expected output, and what a successful run establishes.
+For experiments, include data, seeds, parameters, and how to regenerate each figure.
+
+## Contributions and review
+
+TODO: Credit prior sources and contributors. Describe automation, tool versions, what people reviewed, and any unchecked steps.
+
+## Versions
+
+Initial version. See the [project index](../README.md) for publication links.
+
+<!-- After publication, replace this paragraph with the history, one row per release.
+| Date | Source commit | Paper | Verified claims | Changes |
+| --- | --- | --- | --- | --- |
+-->

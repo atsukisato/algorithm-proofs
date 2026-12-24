@@ -1,0 +1,27 @@
+# Lean verification for {{title}}
+
+**Demo only.** Replace the list reversal example in Challenge, Solution, Audit, and the Comparator configuration before publishing. Add the formalization metadata described in the [Palomar guide](../../docs/PALOMAR.md) if submitting there.
+
+## Reproduce
+
+Install Git and [elan](https://github.com/leanprover/elan). From this directory, run
+
+```sh
+lake build
+lake env lean Audit.lean
+lake build Challenge
+```
+
+The default target builds Solution. Inspect the printed axiom dependencies of every advertised theorem. Challenge states the same claims separately and has intentional proof holes. The demo should build, with a `sorry` warning only for Challenge.
+
+On Linux with bubblewrap, check the correspondence separately.
+
+```sh
+lake comparator --config comparator.json
+```
+
+Commit the generated `lake-manifest.json` with the pinned toolchain. Update these instructions if the project needs additional dependencies.
+
+## Scope
+
+TODO: Describe the formal input model, cost measure, quantifiers, and assumptions. For each compared declaration, give its informal meaning, source file, corresponding paper claim, and any difference in scope. List checks performed, the tool versions, and what remains unverified.

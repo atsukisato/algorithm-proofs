@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+
+\title{ {{tex_title}} }
+\author{TODO: Author names}
+\date{Draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+TODO: Give the problem, the previous bound, the new result, and the key idea.
+\end{abstract}
+
+\section{Problem and main result}
+TODO: Specify the input model, costs, parameter range, and assumptions.
+\begin{theorem}\label{thm:main}
+TODO: State the exact guarantee, with all quantifiers.
+\end{theorem}
+
+\section{Related work}
+TODO: Compare like-for-like guarantees. Cite original sources and identify borrowed ideas.
+
+\section{Algorithm}
+TODO: Explain the bottleneck and the new step. Work through a small input.
+
+\section{Proof of Theorem~\ref{thm:main}}
+TODO: Prove correctness and the claimed resource bounds, including boundary cases.
+
+\section{Verification and scope}
+TODO: Map each claim to its proof, Lean declaration, or finite check.
+Specify extra assumptions, unchecked steps, and open questions.
+
+\section*{Contributions and review}
+TODO: Describe human contributions and review, tools and versions, and their roles.
+
+% TODO: Include references here or ship the required bibliography files.
+\end{document}

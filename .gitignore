@@ -1,0 +1,75 @@
+# Local work and private settings. Share only sanitized configuration examples.
+.drafts/
+.local/
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+.DS_Store
+._*
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# Package installations, caches and local builds. Keep dependency lockfiles.
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.cache/
+node_modules/
+build/
+
+# Lean and native build products. Keep lake-manifest.json and lean-toolchain.
+.lake/
+*.olean
+*.olean.private
+*.olean.server
+*.ilean
+*.ir
+*.trace
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.bc
+*.dll
+*.exe
+*.dSYM/
+
+# TeX intermediates. Keep main.pdf, companion PDFs, figures and sources.
+# Scope ambiguous suffixes to papers so checks/fixtures/*.out stays visible.
+**/paper/**/*.aux
+**/paper/**/*.bbl
+**/paper/**/*.bcf
+**/paper/**/*.blg
+**/paper/**/*.dvi
+**/paper/**/*.fdb_latexmk
+**/paper/**/*.fls
+**/paper/**/*.lof
+**/paper/**/*.log
+**/paper/**/*.lot
+**/paper/**/*.out
+**/paper/**/*.run.xml
+**/paper/**/*.synctex*
+**/paper/**/*.toc
+**/paper/**/*.xdv
+**/paper/_minted*/
+**/paper/*.pdfsync
+
+# Rebuildable submission archives, downloads and per-run scratch files.
+hexagon.zip
+**/paper/submission.zip
+**/experiments/downloads/
+**/experiments/runs/
+**/checks/runs/

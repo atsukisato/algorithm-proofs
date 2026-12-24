@@ -1,0 +1,8 @@
+module
+
+/-! TODO: Replace this example with the statement to be checked independently. -/
+
+/-- Reversing a list of natural numbers preserves its length. -/
+public theorem Template.reverse_length (xs : List Nat) :
+    xs.reverse.length = xs.length := by
+  sorry

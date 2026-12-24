@@ -1,0 +1,7 @@
+module
+
+/-! TODO: Replace the example. Keep the statement identical to the Challenge. -/
+
+public theorem Template.reverse_length (xs : List Nat) :
+    xs.reverse.length = xs.length := by
+  exact List.length_reverse
