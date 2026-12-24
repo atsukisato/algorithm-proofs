@@ -11,16 +11,17 @@ namespace Hanoi
 
 noncomputable def stageLog (p k r : Nat) := Nat.log2 (P p (start p k + r))
 
-/-- Integer-log form of the split bounds. The upper bound pays a polynomial
-overhead for the choice of split, interleaving, and rounding. -/
-def CountingRecurrence : Prop :=
-  ∀ p, 4 ≤ p → ∃ M s : Nat, ∀ k,
-    (∀ i j, i ≤ width (p+1) k → j ≤ width p (k+1) →
-      2 * stageLog (p+1) k i + stageLog p (k+1) j ≤ stageLog (p+1) (k+1) (i+j)) ∧
-    (∀ r, r ≤ width (p+1) (k+1) → ∃ i j,
-      i ≤ width (p+1) k ∧ j ≤ width p (k+1) ∧ i+j = r ∧
-        stageLog (p+1) (k+1) r ≤
-          2 * stageLog (p+1) k i + stageLog p (k+1) j + M * (k+1)^s)
+/-- Packing three independent paths gives the lower bound. -/
+def LowerSteps : Prop :=
+  ∀ p, 4 ≤ p → ∀ k i j, i ≤ width (p+1) k → j ≤ width p (k+1) →
+    2 * stageLog (p+1) k i + stageLog p (k+1) j ≤ stageLog (p+1) (k+1) (i+j)
+
+/-- Only steps from q to q+1 with q < p enter the upper bound at p. -/
+def UpperSteps (p : Nat) : Prop :=
+  ∀ q, 4 ≤ q → q < p → ∃ M s : Nat, ∀ k r, r ≤ width (q+1) (k+1) → ∃ i j,
+    i ≤ width (q+1) k ∧ j ≤ width q (k+1) ∧ i+j = r ∧
+      stageLog (q+1) (k+1) r ≤
+        2 * stageLog (q+1) k i + stageLog q (k+1) j + M * (k+1)^s
 
 /-- False selects just the left endpoint, true the entire stage. -/
 def span (u : Bool) (p k : Nat) := if u then width p k else 0
@@ -36,16 +37,16 @@ theorem log_le_peak {u : Bool} {p k r : Nat} (hr : r ≤ span u p k) :
 
 /-- Restricting to offset zero forces both child offsets to vanish. For
 the full stage it suffices to bound each child by its own maximum. -/
-theorem peak_step (recurrence : CountingRecurrence) (u : Bool) {p : Nat} (hp : 4 ≤ p) :
+theorem peak_step (u : Bool) {p : Nat} (recurrence : UpperSteps (p+1)) (hp : 4 ≤ p) :
     ∃ M s : Nat, ∀ k, peak u (p+1) (k+1) ≤
       2 * peak u (p+1) k + peak u p (k+1) + M * (k+1)^s := by
-  obtain ⟨M, s, step⟩ := recurrence p hp
+  obtain ⟨M, s, step⟩ := recurrence p hp (Nat.lt_succ_self p)
   refine ⟨M, s, fun k => ?_⟩
   obtain ⟨r, hr, he⟩ :=
     maxThrough_attained (stageLog (p+1) (k+1)) (span u (p+1) (k+1))
   have hr' : r ≤ width (p+1) (k+1) := by
     cases u <;> simp only [span, Bool.false_eq_true, ↓reduceIte] at hr <;> omega
-  obtain ⟨i, j, hi, hj, hij, hu⟩ := (step k).2 r hr'
+  obtain ⟨i, j, hi, hj, hij, hu⟩ := step k r hr'
   have bounds : i ≤ span u (p+1) k ∧ j ≤ span u p (k+1) := by
     cases u
     · simp only [span, Bool.false_eq_true, ↓reduceIte] at hr ⊢
@@ -61,7 +62,7 @@ theorem peak_step (recurrence : CountingRecurrence) (u : Bool) {p : Nat} (hp : 4
 /-- Failure of a strict four-peg cut bounds every corresponding stage
 maximum after rounding the logarithm down. -/
 theorem four_peak_bound {u : Bool} {a b : Nat} (h : ¬constantAbove (fourPeak u) a b)
-    (k : Nat) (hk : 42 ≤ k) : b * peak u 4 k ≤ a * 2^k * copies 4 k := by
+    (k : Nat) : b * peak u 4 k ≤ a * 2^k * copies 4 k := by
   obtain ⟨r, hr, he⟩ := maxThrough_attained (stageLog 4 k) (span u 4 k)
   have hmax : fourCount k r ≤ fourPeak u k := by
     cases u
@@ -77,7 +78,7 @@ theorem four_peak_bound {u : Bool} {a b : Nat} (h : ¬constantAbove (fourPeak u)
   intro hgt
   rw [Nat.mul_comm b] at hgt
   apply h
-  refine ⟨k, hk, Nat.lt_of_lt_of_le (Nat.pow_lt_pow_right (by decide : 1 < 2) hgt) ?_⟩
+  refine ⟨k, Nat.lt_of_lt_of_le (Nat.pow_lt_pow_right (by decide : 1 < 2) hgt) ?_⟩
   rw [Nat.pow_mul]
   exact Nat.pow_le_pow_left (Nat.le_trans (Nat.log2_self_le hn) hmax) b
 

@@ -1,11 +1,72 @@
 name = "hanoi_counting"
-defaultTargets = ["Solution", "Challenge"]
+defaultTargets = ["Hanoi"]
 
 [[lean_lib]]
 name = "Hanoi"
 
+# Pinned proof modules from Palomar 000099 v1. No Mathlib wrapper needed.
 [[lean_lib]]
-name = "Solution"
+name = "HanoiProofs"
+srcDir = "vendor/frame-stewart/Hanoi"
+roots = [
+  "HanoiAllExact",
+  "HanoiAllPegWitness",
+  "HanoiBousch",
+  "HanoiEssential",
+  "HanoiEvacuation",
+  "HanoiFivePeg",
+  "HanoiFourPeg",
+  "HanoiFrameLevels",
+  "HanoiGrosu",
+  "HanoiGrosuCut",
+  "HanoiGrosuFour",
+  "HanoiIntervalBag",
+  "HanoiIntervalBound",
+  "HanoiIntervalChain",
+  "HanoiIntervalUpgrade",
+  "HanoiIntervalWalk",
+  "HanoiIntervalWindow",
+  "HanoiPreparation",
+  "HanoiPropagation",
+  "HanoiReplay",
+  "HanoiReplayBalance",
+  "HanoiReplayClip",
+  "HanoiReplayCut",
+  "HanoiReplayEarly",
+  "HanoiReplayEvents",
+  "HanoiReplayFive",
+  "HanoiReplayFiveCases",
+  "HanoiReplayFiveExact",
+  "HanoiReplayFocus",
+  "HanoiReplayFour",
+  "HanoiReplayFourExact",
+  "HanoiReplayGates",
+  "HanoiReplayGather",
+  "HanoiReplayGeneral",
+  "HanoiReplayGeometry",
+  "HanoiReplayLast",
+  "HanoiReplayLine",
+  "HanoiReplayMixed",
+  "HanoiReplayObservation",
+  "HanoiReplayPrefix",
+  "HanoiReplayRecover",
+  "HanoiReplayRegular",
+  "HanoiReplayRoute",
+  "HanoiReplaySavings",
+  "HanoiReplaySelect",
+  "HanoiReplaySupport",
+  "HanoiReplayThree",
+  "HanoiReplayTower",
+  "HanoiReplayTransfer",
+  "HanoiReplayWindow",
+  "HanoiRoundTrip",
+  "HanoiTowerClip",
+  "HanoiTracking",
+]
 
-[[lean_lib]]
-name = "Challenge"
+# Keep the pinned third-party sources byte-identical. Limit these syntax and
+# style linter exceptions to HanoiProofs. Warnings in our library still fail.
+[lean_lib.leanOptions]
+linter.deprecated = false
+linter.unusedSimpArgs = false
+linter.unnecessarySimpa = false

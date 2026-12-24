@@ -52,10 +52,5 @@ theorem P_eq_countAt {p n k : Nat} (hk : shortest p n k) :
   unfold P
   rw [dite_eq_left h, shortest_unique h.choose_spec hk]
 
-theorem P_zero (p : Nat) : P p 0 = 1 := by
-  have h : countAt p 0 0 = 1 := by simp [countAt, ways]
-  have hk : shortest p 0 0 := ⟨by omega, by simp⟩
-  exact (P_eq_countAt hk).trans h
-
 end Hanoi
 end

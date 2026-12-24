@@ -2,15 +2,15 @@
 
 Research notes, proofs, and reproducible checks for algorithms and data structures by Atsuki Sato.
 
-The [MIT license](LICENSE) covers this repository, including the manuscripts.
+The [MIT license](LICENSE) covers this repository, including the manuscripts. The [Frame–Stewart sources](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/vendor/frame-stewart/) retain agolkjaoi’s MIT license.
 
 ## Results
 
 ### 01 · [Counting optimal solutions to the Tower of Hanoi](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/)
 
-For every fixed number of pegs $p\ge 4$, the normalized logarithm of the number of shortest solutions has the same two sharp limiting values, approximately $0.948108$ and $2.301503$.
+For every fixed number of pegs $p\ge 4$, the normalized logarithm of the number of shortest solutions has universal lower and upper limits $A$ and $C$.
 
-The paper gives the asymptotic proof. Lean verifies the path count and proves the stage-scale limits for every fixed $p\ge4$ under the length formula and an upper bound on interleavings. Python computes the constants and checks small cases independently.
+Theorem 1 bounds the same constants by $0.948107<A\le0.948108$ and $2.301503<C\le2.301504$. The [Lean proof](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/) uses stage normalization and proves the path decompositions and the finite checks internally.
 
 Prepublication version · [Paper](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/paper/main.pdf) · [Lean](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/) · [Reproducible checks](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/#reproduction)
 

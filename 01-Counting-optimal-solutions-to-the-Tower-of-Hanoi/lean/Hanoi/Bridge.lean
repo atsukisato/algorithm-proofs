@@ -181,15 +181,6 @@ theorem nodup_paths {n : Nat} (p k : Nat) (s : State n) : (paths p k s).Nodup :=
       obtain ⟨c, _, hc⟩ := List.mem_flatMap.mp hj
       exact (branch_unique hb hc).1
 
-/-- At a shortest transfer length, this list enumerates exactly the optimal
-solutions between the specified towers, and P is its cardinality. -/
-theorem optimal_enumeration {p n k : Nat} (hk : shortest p n k) :
-    ∃ L : List (List (State n)), L.Nodup ∧ L.length = P p n ∧
-       ∀ xs, xs ∈ L ↔ xs.length = k ∧ finishes p (fun _ => 0) xs := by
-  refine ⟨paths p k (fun _ => 0), nodup_paths _ _ _, ?_, fun _ => mem_paths⟩
-  rw [length_paths, P_eq_countAt hk]
-  rfl
-
 /-- A positive count is equivalent to an actual legal board path. -/
 theorem countAt_pos_iff_finishes (p n k : Nat) :
     0 < countAt p n k ↔

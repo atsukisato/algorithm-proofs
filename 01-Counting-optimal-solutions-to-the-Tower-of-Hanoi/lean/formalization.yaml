@@ -2,11 +2,9 @@ version: "v0.4"
 project:
   name: "Counting optimal solutions to the Tower of Hanoi"
   description: >-
-    For any labeled Tower of Hanoi with at least three pegs, the optimal count
-    equals the length of a duplicate-free enumeration of all shortest legal
-    transfers. A fixed intermediate time gives an exact counting identity.
-    For four pegs, split bounds and stage-42 bit lengths imply explicit
-    integer bounds at all later stages, including an interval of interior offsets.
+    A Lean proof of universal lower and upper limits for
+    the normalized logarithm of the number of shortest transfers, with
+    explicit decimal bounds on both constants.
   authors: ["Atsuki Sato"]
   license: "MIT"
   responsible_maintainers: ["Atsuki Sato"]
@@ -20,28 +18,25 @@ sources:
     license: "MIT"
     location: "01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/paper/main.tex"
     relationship: "formalizes"
-    note: "The selected targets formalize the counting model and finite estimates."
+    note: "See alignment and scope for the stage normalization."
   - title: "Frame–Stewart optimality for the multi-peg Tower of Hanoi"
     type: "other"
     id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000099&version=1"
     relationship: "background"
-    note: "The manuscript uses the move count and essential-path estimate."
+    note: "The proof uses the minimum length and optimal plan costs."
 related_formalizations:
   - id: "https://github.com/agolkjaoi/frame-stewart-lean/tree/941154e5b43051f800da2db9b5345c36c0b02c5d"
-    relationship: "independent"
-    note: "Minimum transfer lengths for the same puzzle. No code imported."
+    relationship: "builds-on"
+    note: "Includes the 53 unmodified proof modules by agolkjaoi in vendor/frame-stewart under their original MIT license. Imports HanoiAllExact directly."
   - id: "https://github.com/skyho0526/cyclic-colors-hanoi/tree/ae23e8408a63341be2845c78d8ec86adad3beb72"
     relationship: "other"
     note: "Reference for organizing the statements and proofs. The puzzle has different move rules."
 status:
   scope: >-
-    The enumeration, positivity, and fixed-time identities are independent of
-    the paper's asymptotics. The eight comparison targets cover the count,
-    fixed-time identities and conditional four-peg estimates. Additional proofs
-    derive both stage-scale limits for every fixed peg count of at least
-    four, given optimal lengths and an upper bound on interleavings.
-    The structural proof of that bound, the Python computation and the
-    change of scale remain outside the formal results.
+    Hanoi.main_theorem proves the two limit identities on the stage
+    scale without hypotheses. Both path decompositions and the finite
+    initial counts are proved in Lean. The same theorem gives the bounds
+    0.948107 < A ≤ 0.948108 and 2.301503 < C ≤ 2.301504.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -50,7 +45,7 @@ automation:
     - method: "agent"
       models: ["OpenAI GPT-6"]
       framework: "Codex"
-      tool_setup: "Lean 4.36.0, Lake, leanexport, leanchecker, con-ron, and Python."
+      tool_setup: "Lean 4.36.0, Lake, leanexport, leanchecker and con-ron."
       cost:
         wall_time: "Not tracked separately"
         spend_usd: "not tracked"
@@ -58,39 +53,21 @@ automation:
       prompting_notes: "Use the supplied manuscript and the two referenced Hanoi formalizations."
   spend_usd: "not tracked"
   notes: >-
-    The author provided the theorem and a manuscript with a counting program. Codex prepared the
-    English paper, the Lean development and independent counting checks.
+    The author supplied the theorem and manuscript. Codex assisted with
+    the English paper, the Lean proof and verification.
 fidelity:
   divergences: >-
-    The formalization fixes the source and goal to pegs 0 and 1. The path
-    count starts from legal moves. Stage bounds use the bit lengths and
-    either FourStep or the parking and split inequalities. Beyond the eight
-    comparison targets, sharp_of_interleavings derives SharpAsymptotics
-    from OptimalLengths and InterleavingBound. It uses rational cuts and
-    propagates intervals of offsets. The theorem universal_brackets adds
-    FourUpper and FourBits to obtain the six-decimal bounds.
+    The source and destination are pegs 0 and 1. Lean uses the integer
+    part of the logarithm and strict rational comparisons. Section 5 of
+    the paper converts the stage scale to the continuous normalization.
 review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    Local statement comparison, kernel replay, axiom audit, and independent
-    small-case enumeration completed. No independent human review is claimed.
+    Verification checks the statement and permitted axioms and replays
+    the main proof with Lean and con-ron. No independent human review is claimed.
 alignment:
   namespace: "Hanoi"
   statements:
-    - source: "Counting convention preceding the main theorem"
-      lean: "Hanoi.P_counts_all_optimal_paths"
-    - source: "Existence of a shortest transfer"
-      lean: "Hanoi.P_pos"
-    - source: "Counting by configurations at a fixed time"
-      lean: "Hanoi.optimal_count_by_cut"
-    - source: "Section 3, fixed three-phase lower bound"
-      lean: "Hanoi.P_ge_three_segments"
-    - source: "Section 5, uniform truncation error"
-      lean: "Hanoi.stage_bounds"
-    - source: "Section 5, left and maximum enclosures"
-      lean: "Hanoi.four_stage_enclosures"
-    - source: "Sections 3 and 5, propagation to interior offsets"
-      lean: "Hanoi.four_interior_enclosure"
-    - source: "Section 5, numerical enclosures from disk splits and bit lengths"
-      lean: "Hanoi.four_stage_enclosures_of_splits"
+    - source: "Theorem 1, universal constants on the stage scale and both decimal intervals"
+      lean: "Hanoi.main_theorem"

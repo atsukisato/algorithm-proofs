@@ -241,17 +241,6 @@ theorem many_ge_split {p m b i j : Nat} (hp : 3 ≤ p)
   exact Nat.le_trans (Nat.mul_le_mul (Nat.mul_le_mul h₁ (lift_large_many hp m b j)) h₃)
     (P_ge_three_segments h (parked m b p 0) (parked m b p 1))
 
-/-- Four-peg lifts of the first and last phases, parking on peg 3. -/
-theorem lift_small (m b k : Nat) :
-    countAt 4 m k ≤ segment 4 k (fun _ : Fin (m+b) => 0) (parked m b 3 0) ∧
-    countAt 4 m k ≤ ways 4 k (parked m b 3 1) :=
-  lift_small_many (p := 3) (by decide) m b k
-
-/-- Four-peg lift of the middle phase using pegs 0, 1 and 2. -/
-theorem lift_large (m b k : Nat) :
-    countAt 3 b k ≤ segment 4 k (parked m b 3 0) (parked m b 3 1) :=
-  lift_large_many (p := 3) (by decide) m b k
-
 /-- Four-peg specialization of the split lower bound. -/
 theorem four_ge_split {m b i j : Nat} (hi : shortest 4 m i) (hj : shortest 3 b j)
     (h : shortest 4 (m+b) (i+j+i)) : P 4 m ^ 2 * P 3 b ≤ P 4 (m+b) :=
