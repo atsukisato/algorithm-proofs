@@ -1,0 +1,11 @@
+name = "hanoi_counting"
+defaultTargets = ["Solution"]
+
+[[lean_lib]]
+name = "Hanoi"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Challenge"

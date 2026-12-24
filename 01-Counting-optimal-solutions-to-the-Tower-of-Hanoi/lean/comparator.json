@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Hanoi.P_counts_all_optimal_paths",
+    "Hanoi.P_pos",
+    "Hanoi.optimal_count_by_cut",
+    "Hanoi.P_ge_three_segments",
+    "Hanoi.stage_bounds",
+    "Hanoi.four_stage_enclosures",
+    "Hanoi.four_interior_enclosure"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
