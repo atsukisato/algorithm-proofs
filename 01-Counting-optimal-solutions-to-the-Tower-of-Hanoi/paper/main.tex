@@ -39,10 +39,13 @@
 \end{center}
 
 \begin{abstract}
-We count the shortest solutions of the Tower of Hanoi. For every fixed
-number of pegs $p\ge4$, the normalized logarithm of the count has the
-same lower and upper limits. We obtain both constants from four-peg
-counts and locate each in an interval of width $10^{-6}$.
+How many shortest move sequences transfer a tower of $n$ disks between
+two fixed pegs? For each fixed number of pegs $p\ge4$, we give a
+normalization under which the logarithm of this count has distinct
+lower and upper limits independent of $p$. We derive an exact recurrence
+for four pegs, use it to locate each limit in an interval of width
+$10^{-6}$, and prove that both limits persist as the number of pegs
+increases.
 \end{abstract}
 
 \noindent
@@ -74,6 +77,22 @@ The same constants satisfy
 \]
 \end{theorem}
 
+The Frame--Stewart recurrence gives the minimum length of a transfer
+\cite{fs}. Counting the transfers of that length requires keeping track
+of how the moves of different groups of disks interleave.
+For example, with four pegs and ten disks, the unique optimal split
+separates the six smallest disks from the four largest. Moving the
+small tower aside, transferring the large tower, and then restoring
+the small tower gives $2P_4(6)^2=648$ solutions. Including all legal
+interleavings gives $P_4(10)=2178$ (Section~\ref{sec:compute}),
+in agreement with OEIS~\cite{oeis}.
+
+We first show that for sufficiently many disks every shortest transfer
+decomposes into three shortest transfers. For four pegs we count
+the interleavings exactly. For more pegs we bound the number of bits
+needed to specify them and show that this cost vanishes under the
+normalization in Theorem~\ref{thm:main}.
+
 \section{Minimum lengths and optimal splits}\label{sec:dist}
 Write $[j]=\{1,\ldots,j\}$ and $F_p(n)=\lgp P_p(n)$. For $h\ge3$ and $k\ge0$, put
 \[
@@ -90,7 +109,8 @@ The optimality of the Frame--Stewart numbers \cite{fs} and their explicit formul
 Allowing $u=0$ adds the candidate $T_{p-1}(n)$, which cannot improve on $T_p(n)$ since one can leave a peg unused.
 
 Let $\Gamma_h(l)$ be the minimum length of a sequence that moves each of $l$ disks at least once on $h$ pegs, with both endpoint configurations unrestricted.
-The proof in \cite{fs} gives $4\Gamma_h(l)\ge T_h(l)+2h-1$ for $l\ge h-1$.
+For $l\ge h-1$, the theorem \texttt{Hanoi.grosu\_exact} in \cite{fs}
+gives $4\Gamma_h(l)=T_h(l)+2h-1$.
 We use only
 \begin{equation}\label{eq:gamma}
  \Gamma_h(l)\ge T_h(l)/4.
@@ -155,13 +175,15 @@ The entire sequence projected onto the remaining $n-m$ disks is a shortest solut
 
 \noindent{\sffamily\bfseries Proof.}\quad
 Write $n=N_p(k)+r$ with $0\le r\le W_p(k)$, and let $L$ be the
-$H_p(n-1)$ moves before disk $n$ moves. Among the bottom disks of
-the occupied pegs at the end of $L$, choose the smallest, say $m$
-on peg $Y$. Put $b=n-m$ and $B=\{m+1,\ldots,n-1\}$.
-No disk in $B$ visits $Y$. Otherwise the largest disk to visit $Y$
-would belong to $B$ and stay there, since deleting its moves after
-its first arrival would preserve legality and still clear $S,D$.
-This contradicts the choice of $m$.
+$H_p(n-1)$ moves before disk $n$ moves. We work on $[n-1]$ throughout
+this clearing. Among the bottom disks of the occupied pegs at the
+end of $L$, choose the smallest, say $m$ on peg $Y$.
+Put $b=n-m$ and $B=\{m+1,\ldots,n-1\}$.
+No disk in $B$ visits $Y$. Indeed, let $v$ be the largest disk ever
+to visit $Y$ during $L$. After its first arrival we can keep $v$
+there, since no larger disk uses that peg and the smaller disks can
+move over $v$. Deleting any later moves of $v$ would still clear $S,D$.
+Minimality therefore forces $v$ to stay, so $v=m$.
 
 Call the $q$ pegs other than $Y$ the outside pegs. The projection
 onto $B$ clears $S,D$ on these pegs. If $[m]$ ever forms a tower on
@@ -197,7 +219,7 @@ By \eqref{eq:half} and $T_p(n)-T_p(m-i)\le(b+i)2^k$ for $i=0,1$,
 The last inequality counts stage $k-1$ alone, of width
 $W_p(k-1)=N_q(k)$. This proves \eqref{eq:b}.
 
-\step{Two lengths of intervals.}
+\step{Partitioning the path at two time scales.}
 Put $h=k-1$, $d=\floor{h/(1024q)}$, and set
 \[
  \begin{array}{ll}
@@ -267,7 +289,7 @@ over all selected intervals of at most
 $\poly(k)2^{10d}2^{h-20d}=o(2^k)$. The two paths now charge
 disjoint sets of original moves.
 
-\step{The first minimum.}
+\step{Minimizing the number of disks outside $Y$.}
 Let $t$ be the minimum of $|V_R|$ over all configurations of $L'$,
 and let $z$ be the first attaining it. If $t\ge J$, the outside
 construction with $j=J$ gives $H_q(b+J-1)\le |L'|+o(2^k)$.
@@ -277,7 +299,7 @@ Set $j=\max\{1,t\}$.
 
 If $m$ starts $L'$ on $Y$, let $a$ be this initial configuration.
 Otherwise let $a$ be the configuration just before $m$ first arrives
-on $Y$. In both cases $[m-1]$ avoids $Y$ and the peg from which
+on $Y$. At $a$, the disks $[m-1]$ avoid $Y$ and the peg from which
 $m$ moves to $Y$.
 Cut $L'$ at $a$ and $z$, in whichever order they occur. Use the
 outside construction throughout and the second projection only
@@ -436,12 +458,15 @@ empty word, allowing the same letter consumption rule there. The
 choices correspond bijectively to weakly increasing mark times.
 Evaluate the empty word, $R$, and $LR$ for all orders at $u=r=c_n$.
 
-Extending $R$ from length $c_n$ to $c_n+1$ leaves its count
-unchanged for all orders. Each shorter marking extends by placing
-the last letter at the final time. Equality of counts forces every
-extension to use that time. Every further letter is then forced
-as well. The reversed test forces each extra letter prepended to $L$
-to time zero. This proves \eqref{eq:five} for the initial rows.
+For each order we also check the counts for $R$ alone and for $L$
+alone at lengths $c_n$ and $c_n+1$. In each case the two counts agree.
+Every marking of $R$ of length $c_n$ extends by placing the next letter
+at the final time. Equality of counts forces that time for every
+extension, and weak ordering forces the same time for all later letters.
+Likewise, each extra letter prepended to $L$ must occur at time zero.
+These restrictions also hold for $LR$, since deleting either block
+leaves a marking of the other. This proves \eqref{eq:five} for the
+initial rows.
 
 \step{Induction.}
 Let $n\ge10$ and $k=\nu(n)$. For each split, $6\le m\le\Delta_k$.
@@ -457,7 +482,7 @@ $m=n-b$, exchanging $y,z$ if $b$ is odd. In the first factor a prefix before
 $\Omega_b$ contributes $t$ if empty. If its last letter is $\{S,p\}$,
 the count is $x,y,z$ according as $p=Y,D,Z$. This follows from
 \eqref{eq:five} since the first two partners of $Y$ in $\Omega_b$
-are $D,Z$ for even $b$ and $Z,D$ for odd $b$. The same rule holds
+are $D,Z$ for even $b$ and $Z,D$ for odd $b$, by \eqref{eq:cycle}. The same rule holds
 for the other factor with $S,D$ exchanged.
 
 For $LR$ the cut $L\mid R$ is always allowed. The first letter of $R$
@@ -484,7 +509,8 @@ products over $Y$ and then $b$ proves \eqref{eq:five} and gives
  V_n=\sum_{b\in\mathcal B_n}\Phi_b(V_{n-b}),\qquad
  \Phi_b(V_m)=\bigl(2t^2,\ t(x+z),\ 2y(x+z),\ x^2+z^2,\ 2xz\bigr)
 \end{equation}
-with the parity convention above.
+with the parity convention above. For example, at $n=10$ the only
+choice is $b=4$, so the first component is $2t_6^2=2\cdot33^2=2178$.
 
 \section{Determining the two constants}\label{sec:truncation}
 
@@ -628,9 +654,10 @@ counting from the start and end of the solution, respectively.
 These lists recover the order of moves. Read from each end until the
 corresponding small transfer has made $T_p(m)$ moves, inserting the
 recorded large moves at their stated positions. All remaining moves
-belong to the large transfer. Each position takes $O_p(k+1)$ bits by \eqref{eq:scale}. Since $n$ is polynomially
-bounded in $k$, the entire record, including the split and peg, takes
-at most $\poly(k)$ bits.
+belong to the large transfer. Each position takes $O_p(k+1)$ bits by
+\eqref{eq:scale}. Since $n$ is polynomially bounded in $k$, the entire
+record, including the split, peg and list lengths, takes at most
+$\poly(k)$ bits.
 
 Conversely, for any fixed optimal split and auxiliary peg, choose the
 three transfers independently and concatenate them in the order small,
@@ -729,9 +756,17 @@ identities on the stage scale and both decimal intervals for the same
 constants. The proof includes the path decompositions, the four initial
 rows and the counting argument. It uses strict rational comparisons
 with $\floor{\lgp P_p(n)}$ normalized by $2^kD_{p,k}2^\alpha$.
-Rounding changes the ratio by at most $2^{-k}$, and the expansion
-above gives the conversion to $f_p(n)$. OpenAI Codex assisted with
-the paper and formalization.
+For a rational threshold $a/b$ with $b>0$, the lower-limit test asks
+whether some rational $c/d>a/b$ is exceeded at every offset of every
+sufficiently late stage. The upper-limit test asks whether some such
+$c/d$ is exceeded at some offset in arbitrarily late stages.
+The closed stages cover all disk counts, and each count belongs to
+at most two stages. Rounding changes the ratio by at most $2^{-k}$.
+The uniform expansion above converts the stage scale to $f_p(n)$.
+
+\step{Acknowledgment.}
+OpenAI Codex assisted with the manuscript, the Lean formalization
+and the verification checks.
 
 \clearpage
 \appendix
@@ -757,12 +792,14 @@ With disk labels starting at one, define
 \]
 If all disks of $E$ occupy one peg in a configuration, and that peg
 and one other peg are empty in a second configuration, then the distance
-between the configurations is at least $\Psi(E)$. We also have
+between the configurations is at least $\Psi(E)$. This follows from
+the bound for the entire peg since $\Psi$ is monotone under inclusion.
+We also have
 \begin{equation}\label{eq:bousch}
  \Psi([t])=H(t),\qquad \Psi(A')+\Psi(B')\ge (T(|A'\cup B'|+3)-5)/4.
 \end{equation}
 These results are due to Bousch~\cite[Theorem 2.9 and Lemmas 2.2 and 2.8]{bousch}.
-See also Grosu~\cite[Theorem 7 and Lemmas 8 and 10]{grosu}.
+See also the journal version of Grosu~\cite[Theorem~8 and Lemmas~9 and~11]{grosu}.
 For $t\ge1$ and $s=\nu(t)$, substitution gives $\Psi_{s-1}([t])=H(t)$.
 Hence
 \begin{equation}\label{eq:drop}
@@ -856,7 +893,9 @@ every $n\ge10$.
 \end{lemma}
 \noindent{\sffamily\bfseries Proof.}\quad
 Label the source and destination pegs $0$ and $1$. Put $k=\nu(n)\ge4$
-and $N=n-1$. Consider the $H(N)$ moves preceding the move of disk $n$.
+and $N=n-1$. During the $H(N)$ moves preceding the move of disk $n$,
+we consider only the disks $[N]$. An empty peg in this first half
+may still hold disk $n$.
 Disk $N$ moves exactly once in this first half. Any excursion back to
 peg $0$ could be deleted. For a move between two other pegs, swapping
 their names throughout the preceding path would save that move and
@@ -984,6 +1023,9 @@ size.\pfend
 \href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000099&version=1}{Frame--Stewart Optimality for the Multi-Peg Tower of Hanoi}.
 Palomar Registry, PALOMAR-2026-12-19-000099, v1 (2026).
 \href{https://github.com/agolkjaoi/frame-stewart-lean/tree/941154e5b43051f800da2db9b5345c36c0b02c5d}{Lean sources}, theorems \texttt{Hanoi.frame\_stewart\_exact} and \texttt{Hanoi.grosu\_exact} in \texttt{HanoiAllExact.lean}.
+\bibitem{oeis} OEIS Foundation Inc.
+\href{https://oeis.org/A143807}{Sequence A143807},
+\emph{The On-Line Encyclopedia of Integer Sequences}.
 \bibitem{km} Sandi Klav\v{z}ar and Uro\v{s} Milutinovi\'c.
 \href{https://doi.org/10.1007/PL00012582}{Simple explicit formulas for the Frame--Stewart numbers}.
 \emph{Annals of Combinatorics} 6 (2002), 157--167.

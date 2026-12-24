@@ -1,5 +1,7 @@
 module
 
+/-! Bound the integer logarithm of a product of three path counts. -/
+
 @[expose] public section
 namespace Hanoi
 

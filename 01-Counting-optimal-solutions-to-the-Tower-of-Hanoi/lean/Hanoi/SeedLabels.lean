@@ -90,4 +90,3 @@ theorem entry_eq {s d a i : Nat} (hs : s < 4) (hd : d < 4) (sd : s ≠ d)
 
 end Hanoi.SeedProof
 end
-

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Type-check Theorem 1 and replay exactly its dependencies.
+# Type-check Theorem 1. In full mode, compare the specification and replay the proof.
 set -eu
 cd "$(dirname "$0")"
 case "$#:${1-}" in
@@ -19,12 +19,16 @@ cd lean
     fi
 )
 lake --wfail build Hanoi
-lake env lean CheckMain.lean
+lake env lean -DwarningAsError=true CheckMain.lean
 if [ "$full" = yes ]; then
-    work=$(mktemp -d)
-    trap 'rm -rf "$work"' EXIT
-    lake env leanexport Hanoi -- Hanoi.main_theorem > "$work/main"
-    lake env leanchecker --silent --from-export "$work/main"
-    lake env con-ron --verified --jobs=1 --progress=1000 "$work/main"
-    echo "Hanoi.main_theorem passed Lean and con-ron replay."
+    # Only the independent statement has a deliberate proof placeholder.
+    lake build Challenge
+    # The export parser is linked into Lake's shared library.
+    case "$(uname -s)" in
+        Darwin) lib=libLake_shared.dylib ;;
+        Linux)  lib=libLake_shared.so ;;
+        *) echo "Use macOS or Linux for the local comparison." >&2; exit 1 ;;
+    esac
+    lake env lean -DwarningAsError=true --load-dynlib="$(lean --print-prefix)/lib/lean/$lib" \
+        --run CheckStatements.lean
 fi

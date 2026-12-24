@@ -1,6 +1,8 @@
 module
 public import Hanoi.SeedBitmap
 
+/-! Count marked shortest transfers using the reachability bitmaps and prove the count correct. -/
+
 @[expose] public section
 namespace Hanoi.SeedProof
 
@@ -185,5 +187,3 @@ theorem observed_spec {n : Nat} (hn : 0 < n) (s d : Nat) (w : MarkWord) :
 
 end Hanoi.SeedProof
 end
-
-

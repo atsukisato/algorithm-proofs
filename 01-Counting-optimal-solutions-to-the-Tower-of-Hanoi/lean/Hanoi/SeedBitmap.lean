@@ -249,4 +249,3 @@ theorem live_of_path {n t : Nat} {x : State n} (ok : Valid x)
     rfl
 end Hanoi.SeedProof
 end
-

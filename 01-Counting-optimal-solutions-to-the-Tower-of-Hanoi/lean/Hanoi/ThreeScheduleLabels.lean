@@ -1,5 +1,7 @@
 module
 
+/-! Index the periodic sequence of unused pegs in an optimal three-peg transfer. -/
+
 @[expose] public section
 namespace Hanoi
 

@@ -1,5 +1,7 @@
 module
 
+/-! Absorb the polynomial cost of recording interleavings into a dyadic error bound. -/
+
 @[expose] public section
 namespace Hanoi
 

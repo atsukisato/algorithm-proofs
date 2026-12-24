@@ -1,5 +1,7 @@
 module
 
+/-! Propagate a lower bound across an interval of offsets by weighted averaging. -/
+
 @[expose] public section
 namespace Hanoi
 

@@ -37,6 +37,8 @@ status:
     scale without hypotheses. Both path decompositions and the finite
     initial counts are proved in Lean. The same theorem gives the bounds
     0.948107 < A ≤ 0.948108 and 2.301503 < C ≤ 2.301504.
+    The counts below cover the solution and its dependencies. The
+    separate Challenge specification has one theorem placeholder.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -64,8 +66,10 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    Verification checks the statement and permitted axioms and replays
-    the main proof with Lean and con-ron. No independent human review is claimed.
+    CheckMain expands the limit predicates and checks the permitted
+    axioms. CheckStatements compares the standalone specification with
+    the solution and replays the solution with Lean and con-ron.
+    No independent human review is claimed.
 alignment:
   namespace: "Hanoi"
   statements:

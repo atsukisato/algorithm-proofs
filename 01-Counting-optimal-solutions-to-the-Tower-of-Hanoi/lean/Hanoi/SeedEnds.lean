@@ -109,4 +109,3 @@ theorem left_zero {n s d i j k c : Nat} (hn : 0 < n)
 
 end Hanoi.SeedProof
 end
-

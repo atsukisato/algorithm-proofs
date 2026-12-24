@@ -4,6 +4,10 @@ defaultTargets = ["Hanoi"]
 [[lean_lib]]
 name = "Hanoi"
 
+# Standalone specification. The proof and default build do not import it.
+[[lean_lib]]
+name = "Challenge"
+
 # Pinned proof modules from Palomar 000099 v1. No Mathlib wrapper needed.
 [[lean_lib]]
 name = "HanoiProofs"
