@@ -40,7 +40,8 @@ def limsupAbove (p a b : Nat) : Prop :=
 def constantAbove (f : Nat → Nat) (a b : Nat) : Prop :=
   ∃ j, 42 ≤ j ∧ 2^(a * 2^j) < (f j)^b
 
-/-- Open proof obligation. The same two cuts describe the extremes for every
+/-- Full statement on the stage scale. FourPeg proves the case p = 4
+assuming optimal split lengths. The paper identifies the cuts for every
 fixed p ≥ 4. Neither the eventual threshold nor the witnessing stages are
 required to be uniform in p. -/
 def SharpAsymptotics : Prop :=

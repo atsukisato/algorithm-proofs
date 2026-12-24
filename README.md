@@ -1,6 +1,8 @@
 # Algorithm proofs
 
-Research notes, proofs, and reproducible checks for algorithms and data structures.
+Research notes, proofs, and reproducible checks for algorithms and data structures by Atsuki Sato.
+
+The [MIT license](LICENSE) covers this repository, including the manuscripts.
 
 ## Results
 
@@ -8,7 +10,7 @@ Research notes, proofs, and reproducible checks for algorithms and data structur
 
 For every fixed number of pegs $p\ge 4$, the normalized logarithm of the number of shortest solutions has the same two sharp limiting values, approximately $0.948108$ and $2.301503$.
 
-The paper gives the asymptotic proof. Lean verifies the path count and conditional four-peg estimates. Python computes the constants and checks small cases independently.
+The paper gives the asymptotic proof. Lean verifies the path count and derives the four-peg limits on the stage scale from optimal split lengths. Python computes the constants and checks small cases independently.
 
 Prepublication version · [Paper](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/paper/main.pdf) · [Lean](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/) · [Reproducible checks](./01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/#reproduction)
 

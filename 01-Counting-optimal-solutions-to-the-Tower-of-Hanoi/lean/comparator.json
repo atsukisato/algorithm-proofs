@@ -8,7 +8,8 @@
     "Hanoi.P_ge_three_segments",
     "Hanoi.stage_bounds",
     "Hanoi.four_stage_enclosures",
-    "Hanoi.four_interior_enclosure"
+    "Hanoi.four_interior_enclosure",
+    "Hanoi.four_stage_enclosures_of_splits"
   ],
   "definition_names": [],
   "permitted_axioms": [

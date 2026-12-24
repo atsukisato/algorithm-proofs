@@ -10,7 +10,7 @@
 \usepackage{xcolor}
 \definecolor{ink}{RGB}{21,59,89}
 \usepackage[unicode,colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={Counting optimal solutions to the Tower of Hanoi}}
+\hypersetup{pdftitle={Counting optimal solutions to the Tower of Hanoi},pdfauthor={Atsuki Sato}}
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{ink}Counting optimal solutions to the Tower of Hanoi}
@@ -36,11 +36,12 @@
 \thispagestyle{plain}
 \begin{center}
   {\LARGE\bfseries\color{ink}Counting optimal solutions to the Tower of Hanoi\par}
+  \vspace{0.5em}{\large Atsuki Sato\par}
 \end{center}
 
 \begin{abstract}
 How many different move sequences solve the Tower of Hanoi in the minimum number of moves?
-For each fixed number of pegs $p\ge4$, we determine the lower and upper limits of the normalized logarithm of this count. The normalization depends on $p$, but the two limits are the same for every $p$.
+For every fixed number of pegs $p\ge4$, the normalized base-two logarithm of this count has lower limit approximately $0.948108$ and upper limit approximately $2.301503$. The scale depends on $p$. Both limits are universal.
 The key step is to decompose every sufficiently large shortest solution into three shortest transfers, allowing their moves to interleave. A recurrence for four pegs determines both constants.
 \end{abstract}
 
@@ -451,17 +452,15 @@ $v_k(k+1)=2A_{k+1}$ gives $C\ge2A$.
 For $k\ge j$, each $v_j(i)$ is a lower bound for every $v_k(r)$ with
 $i\le r\le i+k-j$. In particular, if both $r$ and $k+1-r$ tend to
 infinity, then $v_k(r)\ge C_j$ eventually for each fixed $j$, whence
-$v_k(r)\to C$. At a fixed distance $r$ from the left endpoint,
-$v_k(r)\ge v_{k-r}(0)=A_{k-r}$. At a fixed distance $s$ from the
-right endpoint,
-$v_k(k+1-s)\ge v_{k-s}(k+1-s)=2A_{k-s+1}$. Together these estimates give
+$v_k(r)\to C$. We also have the uniform estimate
 \begin{equation}\label{eq:v}
- A\,2^{r/(k+1)}-o(1)\le v_k(r)\le C
+ A\,2^{r/(k+1)}-o(1)\le v_k(r)\le C.
 \end{equation}
-uniformly in $r$. Indeed, any sequence violating the lower bound by a
-fixed amount has a subsequence on which one endpoint distance is
-constant or both diverge. The three estimates and $C\ge2A$ exclude
-all these cases.
+To see the lower bound, fix $j$ and take $k\ge2j+1$. For $r\le j$,
+the left endpoint of stage $j$ gives $v_k(r)\ge A_j$, while
+$2^{r/(k+1)}\le 2^{j/(k+1)}\to1$. For $r\ge j+1$, the right endpoint
+gives $v_k(r)\ge v_j(j+1)=2A_{j+1}$ and $2^{r/(k+1)}\le2$.
+Let $k$ tend to infinity and then let $j$ tend to infinity.
 
 \step{Expansion for five or more pegs.}
 Let $a=p-4\ge1$. Iterate \eqref{eq:max} down to stage zero, using
@@ -789,7 +788,7 @@ While the largest small disk $h$ outside $Y$ is fixed, the large disks can use o
 Record each insertion by the number of small-disk moves already made. This number is positive, since some small disk must move first. Padding with zeros gives at most $(T(m)+1)^m$ possibilities on each side.
 There are at most two splits and two choices of $Y$, and the large-disk transfer on three pegs is unique. Hence
 \[
- P_4(n)\le4\max_m\{P_4(m)(T(m)+1)^m\}^2 .
+ P_4(n)\le4\max_{m\text{ satisfying }\eqref{eq:split}}\{P_4(m)(T(m)+1)^m\}^2 .
 \]
 Since $m\le\Delta_k$ and $T(m)+1\le k2^k$, the four-peg error in \eqref{eq:max} is at most
 $2^{-k}(2+4k\Delta_k)\le4k^3 2^{-k}$.
@@ -843,7 +842,7 @@ We reuse counts related by peg permutations. For $j\ge1$ we stop the sum in \eqr
 
 \step{Certified integer arithmetic.}
 Equations \eqref{eq:markedhalf} and \eqref{eq:marks} use only addition and multiplication of nonnegative quantities.
-Enclose each value in $[l,h]2^s$. For addition align the exponents to the larger one. For multiplication multiply corresponding endpoints and add exponents.
+We store zero separately. Nonnegativity lets us detect a zero sum or product exactly, even if a positive count has a rounded lower endpoint of zero. Enclose each positive value in $[l,h]2^s$. For addition align the exponents to the larger one. For multiplication multiply corresponding endpoints and add exponents.
 Whenever the upper endpoint has more than 90 bits, shift both endpoints right by the excess and increase the exponent accordingly.
 Round the lower endpoint down and the upper one up on every shift. A carry can leave 91 bits, so a shift of at least 91 places already gives lower endpoint zero and upper endpoint at most one in the new units. These operations preserve containment.
 
@@ -864,9 +863,12 @@ $C$ & $22$ & $10\,122\,118\,733\,640$ & $[2.301503339,\ 2.301503418]$\\
 Each interval lies strictly within one rounding interval at six decimal places. This proves the numerical assertions of the main theorem.\pfend
 
 \section*{Reproduction and scope of verification}
-Run \texttt{python3 checks/constants.py} from the project directory with Python 3.10 or later. The script uses integer and rational arithmetic. An independent breadth-first search in \texttt{checks/test\_counts.py} checks the recurrence where it first replaces direct enumeration. For $10$ and $11$ disks it yields $2\,178$ and $74\,056\,628$ shortest solutions of lengths $49$ and $65$, respectively.
+Run \texttt{python3 checks/constants.py} from the project directory with Python 3.10 or later. The script uses integer and rational arithmetic. An independent breadth-first search in \texttt{checks/test\_counts.py} checks the recurrence where it first replaces direct enumeration. For $10$ and $11$ disks it yields $2\,178$ and $74\,056\,628$ shortest solutions of lengths $49$ and $65$, respectively. The counts agree with Behrstock's sequence~\cite{oeis}. A second implementation in \texttt{checks/test\_exact.py} checks the enclosures for $1\le n\le55$ using exact integers. Repeating the recurrence with 120-bit arithmetic in \texttt{checks/precision.py} gives the same 44 bit lengths at stage~42.
 
-The Lean development proves that the count enumerates every shortest legal path exactly once, that it is positive for $p\ge3$, and that it factors through intermediate configurations. Given the four-peg counting inequalities and the bit lengths at stage 42, it also propagates the numerical bounds to every later stage. The structural decomposition, the analysis of the limits, and the bit lengths computed in Python remain outside the Lean proof. The external result \cite{fs} supplies optimal lengths. It does not count the minimizing sequences.
+The Lean development proves that the count enumerates every shortest legal path exactly once, that it is positive for $p\ge3$, and that it factors through intermediate configurations. Given the parking bound on transfer lengths, the four-peg split inequalities and the bit lengths at stage~42, Lean also proves the cubic error bound and propagates the numerical enclosures to every later stage. For four pegs, assuming the optimal lengths of Section~\ref{sec:dist}, Lean derives the concatenation lower bound and identifies both limiting cuts on the stage scale. The structural decomposition, the extension to five or more pegs, the equivalence with $f_p(n)$ and the Python bit lengths remain outside the formal proof.
+
+\step{AI assistance.}
+OpenAI Codex assisted with the English exposition, Lean formalization and computational checks.
 
 \begin{thebibliography}{9}
 \small\raggedright
@@ -884,5 +886,7 @@ Palomar Registry, PALOMAR-2026-12-19-000099, v1 (2026).
 \href{https://doi.org/10.37236/5503}{A new lower bound for the Towers of Hanoi Problem}.
 \emph{Electronic Journal of Combinatorics} 23 (2016), P1.22.
 \href{https://arxiv.org/abs/1508.04272}{arXiv:1508.04272}.
+\bibitem{oeis} Jason Behrstock.
+\href{https://oeis.org/A143807}{Sequence A143807}, \emph{The On-Line Encyclopedia of Integer Sequences} (2008).
 \end{thebibliography}
 \end{document}

@@ -5,4 +5,4 @@ module
 /-- Reversing a list of natural numbers preserves its length. -/
 public theorem Template.reverse_length (xs : List Nat) :
     xs.reverse.length = xs.length := by
-  sorry
+  simp

@@ -1,0 +1,94 @@
+version: "v0.4"
+project:
+  name: "Counting optimal solutions to the Tower of Hanoi"
+  description: >-
+    For any labeled Tower of Hanoi with at least three pegs, the optimal count
+    equals the length of a duplicate-free enumeration of all shortest legal
+    transfers. A fixed intermediate time gives an exact counting identity.
+    For four pegs, split bounds and stage-42 bit lengths imply explicit
+    integer bounds at all later stages, including an interval of interior offsets.
+  authors: ["Atsuki Sato"]
+  license: "MIT"
+  responsible_maintainers: ["Atsuki Sato"]
+classification:
+  arxiv: ["math.CO", "cs.DM"]
+  msc2020: ["05A16", "68R05"]
+sources:
+  - title: "Counting optimal solutions to the Tower of Hanoi"
+    authors: ["Atsuki Sato"]
+    type: "paper"
+    license: "MIT"
+    location: "01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/paper/main.tex"
+    relationship: "formalizes"
+    note: "The selected targets formalize the counting model and finite estimates."
+  - title: "Frame–Stewart optimality for the multi-peg Tower of Hanoi"
+    type: "other"
+    id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000099&version=1"
+    relationship: "background"
+    note: "The manuscript uses the move count and essential-path estimate."
+related_formalizations:
+  - id: "https://github.com/agolkjaoi/frame-stewart-lean/tree/941154e5b43051f800da2db9b5345c36c0b02c5d"
+    relationship: "independent"
+    note: "Minimum transfer lengths for the same puzzle. No code imported."
+  - id: "https://github.com/skyho0526/cyclic-colors-hanoi/tree/ae23e8408a63341be2845c78d8ec86adad3beb72"
+    relationship: "other"
+    note: "Reference for organizing the statements and proofs. The puzzle has different move rules."
+status:
+  scope: >-
+    The enumeration, positivity, and fixed-time identities are independent of
+    the paper's asymptotics. The eight comparison targets cover the count,
+    fixed-time identities and conditional four-peg estimates. Separate proofs
+    derive the four-peg limiting cuts from optimal split lengths. The structural
+    lemma, the Python computation, the change of scale and the extension to
+    more pegs remain outside the formal results.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI GPT-6"]
+      framework: "Codex"
+      tool_setup: "Lean 4.36.0, Lake, leanexport, leanchecker, con-ron, and Python."
+      cost:
+        wall_time: "Not tracked separately"
+        spend_usd: "not tracked"
+        hardware: "Local macOS machine for compilation and checks"
+      prompting_notes: "Use the supplied manuscript and the two referenced Hanoi formalizations."
+  spend_usd: "not tracked"
+  notes: >-
+    The author provided the theorem and a manuscript with a counting program. Codex prepared the
+    English paper, the Lean development and independent counting checks.
+fidelity:
+  divergences: >-
+    The formalization fixes the source and goal to pegs 0 and 1. The path
+    count starts from legal moves. Stage bounds take the bit lengths and either FourStep or
+    the parking and split inequalities as inputs. The additional proof of
+    four_limits_of_lengths assumes FourOptimalLengths and works with strict
+    rational cuts. It is outside the eight comparison targets. The general
+    SharpAsymptotics proposition has no proof in this development.
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Local statement comparison, kernel replay, axiom audit, and independent
+    small-case enumeration completed. No independent human review is claimed.
+alignment:
+  namespace: "Hanoi"
+  statements:
+    - source: "Counting convention preceding the main theorem"
+      lean: "Hanoi.P_counts_all_optimal_paths"
+    - source: "Existence of a shortest transfer"
+      lean: "Hanoi.P_pos"
+    - source: "Counting by configurations at a fixed time"
+      lean: "Hanoi.optimal_count_by_cut"
+    - source: "Section 3, fixed three-phase lower bound"
+      lean: "Hanoi.P_ge_three_segments"
+    - source: "Section 5, uniform truncation error"
+      lean: "Hanoi.stage_bounds"
+    - source: "Section 5, left and maximum enclosures"
+      lean: "Hanoi.four_stage_enclosures"
+    - source: "Sections 3 and 5, propagation to interior offsets"
+      lean: "Hanoi.four_interior_enclosure"
+    - source: "Section 5, numerical enclosures from disk splits and bit lengths"
+      lean: "Hanoi.four_stage_enclosures_of_splits"

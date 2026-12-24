@@ -92,13 +92,13 @@ Set `p` to the project directory and run these checks from the repository root.
 p=01-Example-result
 if test -f "$p/paper/build.sh"; then sh "$p/paper/build.sh"; fi
 if test -d "$p/lean"; then
-  (cd "$p/lean" && lake build && lake env lean Audit.lean && lake build Challenge)
+  (cd "$p/lean" && lake --wfail build Solution Challenge && lake env lean Audit.lean)
 fi
 git status --short --untracked-files=all
 ```
 
 - [ ] Replace `Draft`, `TODO`, and `Template.reverse_length` in the project. Check references, inspect the PDF, and reproduce the stated results.
-- [ ] Confirm contributor approval, distribution rights, and the target venue's anonymity and preprint policies. Choose a repository license. For Palomar, complete the [additional checks](docs/PALOMAR.md).
+- [ ] Confirm contributor approval, distribution rights, and the target venue's anonymity and preprint policies. Check compatibility with the [repository license](LICENSE). For Palomar, complete the [additional checks](docs/PALOMAR.md).
 - [ ] Review the files and history to be published. Check that no private material is included and that all required inputs and lockfiles are present.
 
 ```sh

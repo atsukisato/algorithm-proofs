@@ -24,18 +24,19 @@ fi
 "$py" --version
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+"$py" checks/lean_sources.py
 sh paper/build.sh
 (
     cd lean
-    lake build
+    lake --wfail build Solution Challenge
     lake env lean Audit.lean > "$work/axioms"
     cat "$work/axioms"
     allowed='(propext|Classical[.]choice|Quot[.]sound)'
-    if [ ! -s "$work/axioms" ] || grep -Ev "^'Hanoi[.][^']+' (does not depend on any axioms|depends on axioms: \[$allowed(, $allowed)*\])$" "$work/axioms"; then
+    if [ "$(wc -l < "$work/axioms")" -ne "$(grep -c '^#print axioms ' Audit.lean)" ] ||
+       grep -Ev "^'Hanoi[.][^']+' (does not depend on any axioms|depends on axioms: \[$allowed(, $allowed)*\])$" "$work/axioms"; then
         echo "Unexpected axiom audit output." >&2
         exit 1
     fi
-    lake build Challenge
     case "$(uname -s)" in
         Darwin) lib=libLake_shared.dylib ;;
         Linux)  lib=libLake_shared.so ;;
@@ -44,11 +45,13 @@ sh paper/build.sh
     lake env lean --load-dynlib="$(lean --print-prefix)/lib/lean/$lib" --run CheckStatements.lean
 )
 "$py" checks/test_counts.py
+"$py" checks/test_exact.py
 if [ "$full" = yes ]; then
     echo "Recomputing both constants through stage 42..."
     "$py" checks/constants.py > "$work/result"
     diff -u checks/expected.txt "$work/result"
     cat "$work/result"
+    "$py" checks/precision.py
 else
     echo "Use --full to recompute the stage-42 bit lengths."
 fi

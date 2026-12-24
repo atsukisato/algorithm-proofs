@@ -51,7 +51,7 @@ theorem fourCount_le_max (j r : Nat) (hr : r ≤ j+1) : fourCount j r ≤ fourMa
 theorem fourMax_attained (j : Nat) : ∃ r, r ≤ j+1 ∧ fourMax j = fourCount j r :=
   maxThrough_attained _ _
 
-/-- Unproved input from the four-peg split and interleaving argument.
+/-- One step of the four-peg counting estimate, derived from split bounds in Overhead.
 Each available predecessor contributes its square as a lower bound.
 One predecessor suffices for the upper bound with interleaving overhead. -/
 def FourStep (j : Nat) : Prop :=

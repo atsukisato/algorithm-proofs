@@ -1,5 +1,5 @@
 name = "hanoi_counting"
-defaultTargets = ["Solution"]
+defaultTargets = ["Solution", "Challenge"]
 
 [[lean_lib]]
 name = "Hanoi"

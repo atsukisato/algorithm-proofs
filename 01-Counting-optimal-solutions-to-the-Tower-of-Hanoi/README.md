@@ -1,6 +1,6 @@
 # Counting optimal solutions to the Tower of Hanoi
 
-[Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](lean/) · [Numerical checks](checks/) · [Reproduce](#reproduction)
+Atsuki Sato · [MIT license](../LICENSE) · [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](lean/) · [Numerical checks](checks/) · [Reproduce](#reproduction)
 
 With four pegs, a tower of ten disks takes 49 moves to transfer. There are **2,178** ways to do it in 49 moves. Add just one disk and the shortest length rises to 65 moves, with **74,056,628** different shortest solutions. What governs the growth of that count?
 
@@ -45,9 +45,11 @@ The scale and the error terms can depend on $p$. **The same two constants work f
 | --- | --- | --- |
 | Every shortest legal path is counted exactly once | [Lean model and enumeration](lean/Hanoi/AllPaths.lean) | All $p\ge3$, including $n=0$ |
 | Counting through intermediate configurations | [Lean solution](lean/Solution.lean) and [segment bounds](lean/Hanoi/Counting.lean) | Given an optimal length. The decomposition into the particular disk groups used in the paper is separate. |
+| Four-peg split lower bound and both stage-scale limit identities | [Embedding](lean/Hanoi/Embedding.lean), [propagation](lean/Hanoi/FourLimits.lean) and [four-peg limits](lean/Hanoi/FourPeg.lean) | Conditional on the optimal lengths of the splits in Section 1. No numerical data required. |
 | Structural decomposition and sharp asymptotics | [Paper, Sections 1–4](paper/main.pdf) | Written proof using the cited length and distance bounds. The general theorem remains open in Lean. |
 | Four-peg counts and marked paths | [Independent BFS](checks/test_counts.py) | Every feasible word and its admissible one-letter extensions for 10 and 11 disks, including the empty word |
-| Stage 42 bit lengths | [Interval calculation](checks/constants.py) and [expected output](checks/expected.txt) | All 44 disk counts from 903 through 946. Relies on the marked recurrence in Section 5. |
+| Exact checks on the recurrence | [Second implementation](checks/test_exact.py) and [OEIS A143807](https://oeis.org/A143807) | Checks all 11 tabulated counts and compares the intervals with unrounded integer counts from 1 through 55 disks. |
+| Stage 42 bit lengths | [90-bit calculation](checks/constants.py), [120-bit arithmetic](checks/precision.py), [bit lengths](checks/stage42_bits.txt) and [enclosures](checks/expected.txt) | Both computations use the marked recurrence from Section 5. All 44 bit lengths for 903 through 946 disks agree. |
 | Propagation and rounding | [Stage bounds](lean/Hanoi/Stage.lean), [interior offsets](lean/Hanoi/Interior.lean) and [arithmetic](lean/Hanoi/Enclosures.lean) | Conditional on the four-peg inequalities and finite bit lengths for the stage bounds. The arithmetic uses exact integers. |
 
 ## Reproduction
@@ -58,7 +60,7 @@ Use Python 3.10 or later with the standard library, [elan](https://github.com/le
 ./verify.sh --full
 ```
 
-The script builds the paper, checks the Lean proofs and axiom list, compares the seven selected statements, replays the proofs with Lean's kernel, runs the independent search, then recomputes the intervals and compares them with the checked-in output. The local replay supports macOS and Linux. Omit `--full` to skip the stage-42 computation. Set `PYTHON` to select an interpreter.
+The script builds the paper, checks the Lean proofs and axiom list, compares the eight selected statements and definitions, and replays the proofs with Lean and con-ron. It also runs the independent search and exact-integer tests, then recomputes all 44 bit lengths using two implementations of interval arithmetic. The local replay supports macOS and Linux. Omit `--full` to skip the stage-42 computation. Set `PYTHON` to select an interpreter.
 
 | Constant | Offset at stage 42 | Bit length | Outward-rounded interval |
 | --- | ---: | ---: | --- |
@@ -69,10 +71,12 @@ To run only the numerical checks with a compatible interpreter, use
 
 ```sh
 python3 checks/test_counts.py
+python3 checks/test_exact.py
 python3 checks/constants.py
+python3 checks/precision.py
 ```
 
-The independent search makes 1,372 comparisons at ten disks and 6,092 at eleven. No external data or random seeds are used. See the [Lean guide](lean/README.md) for the exact hypotheses and the separate Linux Comparator command.
+The two precision runs share the same counting recurrence. The exact-integer test uses a separate implementation that minimizes over every split and explicitly generates the three-peg moves. The independent search makes 1,372 comparisons at ten disks and 6,092 at eleven. No external data or random seeds are used. See the [Lean guide](lean/README.md) for the exact hypotheses and the separate Linux Comparator command.
 
 ## Sources and review
 

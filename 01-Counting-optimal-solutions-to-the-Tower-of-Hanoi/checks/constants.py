@@ -8,6 +8,7 @@ from functools import cache
 from fractions import Fraction
 from itertools import permutations
 from math import isqrt
+from pathlib import Path
 
 
 def triangle(k):
@@ -121,7 +122,8 @@ for perm in permutations(range(4)):
 
 
 class Counter4:
-    def __init__(self):
+    def __init__(self, interval=Interval):
+        self.interval = interval
         self.count = cache(self._count)
         self.half = cache(self._half)
 
@@ -136,7 +138,7 @@ class Counter4:
         # Here the source is 0 and the target is 1.
         if n <= 9:
             ans = sum(num*embeddings(w, word) for w, num in small_words(n).items())
-            return Interval(ans, ans) if ans else 0
+            return self.interval(ans, ans) if ans else 0
         last = next((i for i,x in enumerate(word) if not x & 1), len(word))
         first = next((i+1 for i in range(len(word)-1, -1, -1)
                       if not word[i] & 2), 0)
@@ -174,11 +176,11 @@ class Counter4:
         return self.count(n, b'')
 
 
-def stage_digits(k_max):
+def stage_digits(k_max, interval=Interval):
     """Determine each bit length in a closed stage by interval arithmetic."""
     if k_max < 4:
         raise ValueError("the tail estimate requires a stage of at least 4")
-    calc = Counter4()
+    calc = Counter4(interval)
     for k in range(1, k_max + 1):
         digits = []
         # The right endpoint is the start of the next stage.
@@ -191,6 +193,19 @@ def stage_digits(k_max):
     return digits
 
 
+def check_stage42(digits):
+    """Compare the recomputed bit lengths with the saved values for n=903..946."""
+    path = Path(__file__).with_name("stage42_bits.txt")
+    reference = [int(line) for line in path.read_text(encoding="ascii").splitlines()]
+    if len(reference) != 44 or len(digits) != 44:
+        raise ValueError("stage 42 must have exactly 44 bit lengths")
+    for n, (actual, expected) in enumerate(zip(digits, reference), start=903):
+        if actual != expected:
+            raise ArithmeticError(
+                f"n={n}: computed bit length {actual}, expected {expected}"
+            )
+
+
 def enclosure(k, d):
     tail = 4 * (k**3 + 6*k**2 + 18*k + 26)
     return Fraction(d - 1, 2**k), Fraction(d + tail, 2**k)
@@ -199,6 +214,7 @@ def enclosure(k, d):
 def main():
     k = 42
     digits = stage_digits(k)
+    check_stage42(digits)
     print(f"Stage {k}, disks {triangle(k)} through {triangle(k+1)}")
     for label, d in (("A", digits[0]), ("C", max(digits))):
         lo, hi = enclosure(k, d)
