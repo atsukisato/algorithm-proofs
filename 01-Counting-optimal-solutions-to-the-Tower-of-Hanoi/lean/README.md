@@ -34,9 +34,13 @@ Run from this directory with Lean 4.36.0.
 
 ~~~sh
 lake --wfail build Hanoi
-lake env lean CheckMain.lean
+lake env lean -DwarningAsError=true CheckMain.lean
 ~~~
 
-The [full check](../verify.sh) replays the main theorem and its dependencies with Lean and con-ron. The permitted foundational principles are propositional extensionality, classical choice and quotient soundness.
+[CheckMain.lean](CheckMain.lean) expands the two limit predicates, checks the integer endpoints and rejects any axiom outside propositional extensionality, classical choice and quotient soundness. The proof has no placeholders.
+
+The [standalone specification](Challenge.lean) repeats the statement and its definitions for Palomar. Its single `sorry` marks the theorem to be proved. The default build excludes this file, and the solution never imports it.
+
+Run `../verify.sh` for the full local check. Expect one placeholder warning when Lake builds the specification separately. [CheckStatements.lean](CheckStatements.lean) compares the exports selected by [comparator.json](comparator.json), checks the solution’s axioms and replays its proof with leanchecker and con-ron. The official [Palomar preflight](../../docs/HANOI_RELEASE.md#palomar) runs separately on GitHub.
 
 The [vendored modules](vendor/frame-stewart/) retain agolkjaoi’s MIT license. [formalization.yaml](formalization.yaml) records authorship and scope.

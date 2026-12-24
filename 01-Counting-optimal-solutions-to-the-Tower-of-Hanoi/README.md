@@ -2,7 +2,15 @@
 
 Atsuki Sato · [Paper](paper/main.pdf) · [Source](paper/main.tex) · [Lean](lean/) · [Reproduction](#reproduction) · [MIT](../LICENSE)
 
+<!-- hanoi-badges -->
+[![Lean 4.36.0 verified](https://img.shields.io/badge/Lean_4.36.0-verified-218739)](lean/README.md)
+[![Palomar unregistered](https://img.shields.io/badge/Palomar-unregistered-lightgrey)](../docs/HANOI_RELEASE.md#palomar)
+[![Hexagon unpublished](https://img.shields.io/badge/Hexagon-unpublished-lightgrey)](../docs/HANOI_RELEASE.md#hexagon)
+<!-- /hanoi-badges -->
+
 Fix distinct source and destination pegs among $p$ labeled pegs. Write $P_p(n)$ for the number of shortest move sequences that transfer a tower of $n$ disks between them.
+
+With four pegs and ten disks, moving the six smallest disks aside, transferring the four largest and then restoring the small tower gives 648 shortest sequences. Allowing the two groups to interleave their moves gives 2,178. The proof counts all such sequences.
 
 ## Theorem 1. Universal constants
 
@@ -28,17 +36,25 @@ $$
 
 ## Proof and verification
 
-Sections 1 and 2 and Appendix A describe the structure of shortest paths. Section 3 derives a four-peg recurrence. Section 4 bounds its truncation error and certifies both decimal intervals. Section 5 proves that the same constants work for every fixed $p\ge4$.
+The Frame–Stewart recurrence gives the minimum number of moves. The key counting problem is to recover the order in which moves from different parts of a shortest path occur. With four pegs the proof counts the possible orders exactly. With more pegs it bounds their contribution to the logarithm.
 
-[Hanoi.main_theorem](lean/Hanoi/Main.lean) combines the limit identities on the stage scale with both decimal intervals. The [Lean proof](lean/README.md) derives the path decompositions and verifies all four initial rows in the kernel. The paper gives the conversion to $f_p(n)$.
+| Claim | Paper | Proof or check |
+| --- | --- | --- |
+| Shortest path lengths and decomposition | §§1–2 and Appendix A | [Length formula](lean/Hanoi/FrameStewartBridge.lean), [central tower](lean/Hanoi/Structure.lean), [four pegs](lean/Hanoi/FourStructureTower.lean) |
+| Exact four-peg recurrence and initial counts for 6–9 disks | §3 | [Interleavings](lean/Hanoi/MergeCombine.lean), [initial rows](lean/Hanoi/SeedProof.lean) |
+| Decimal intervals for both constants | §4 | [Integer certificates](lean/Hanoi/DigitBounds.lean) |
+| Universal liminf and limsup on the stage scale | §5 | [Hanoi.main_theorem](lean/Hanoi/Main.lean), [statement and axioms](lean/CheckMain.lean) |
+| Conversion to $f_p(n)$ | §5 | [Analytic argument in the paper](paper/main.pdf#page=10) |
 
 ## Reproduction
 
-Use Lean 4.36.0 and Lake. The full check also needs pdfLaTeX, latexmk, leanexport, leanchecker and con-ron.
+From this directory on macOS or Linux, use the [pinned Lean toolchain](lean/lean-toolchain) and Lake. The full check also needs pdfLaTeX, latexmk, leanexport, leanchecker and con-ron.
 
 ~~~sh
 ./verify.sh --main   # build and check the Lean statement
-./verify.sh          # also compile the paper and replay the proof
+./verify.sh          # also build the paper, compare statements and replay the proof
 ~~~
 
-The [vendored Frame–Stewart proof](lean/vendor/frame-stewart/) by agolkjaoi retains its MIT license. OpenAI Codex assisted with the paper, proofs and verification. This is a local prepublication version.
+The [Lean guide](lean/README.md) explains the representation of the limits and the separate Palomar specification. See the [release checklist](../docs/HANOI_RELEASE.md) for submission and badge updates.
+
+The [vendored Frame–Stewart proof](lean/vendor/frame-stewart/) by agolkjaoi retains its MIT license. OpenAI Codex drafted most of the manuscript and assisted with the Lean proofs and verification. The author has checked and understood parts of the argument. [Formalization metadata](lean/formalization.yaml) records the contributions and review status.

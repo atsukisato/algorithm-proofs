@@ -1,5 +1,7 @@
 # Publishing an algorithmic result
 
+For the Hanoi paper, follow the [release checklist](docs/HANOI_RELEASE.md) for the exact build, archive, preflight and badge commands.
+
 Give each independently citable result one numbered directory. Its README should answer three questions. What did we learn? Which claims have been checked? How can a reader reproduce those checks?
 
 Write the paper, documentation, code comments, figures, and release notes in **English**. Use **Japanese** for the text of an X (Twitter) post. Keep the draft local.
@@ -90,9 +92,13 @@ Set `p` to the project directory and run these checks from the repository root.
 
 ```sh
 p=01-Example-result
-if test -f "$p/paper/build.sh"; then sh "$p/paper/build.sh"; fi
-if test -d "$p/lean"; then
-  (cd "$p/lean" && lake --wfail build Solution Challenge && lake env lean Audit.lean)
+if test -x "$p/verify.sh"; then
+  "$p/verify.sh"
+else
+  if test -f "$p/paper/build.sh"; then sh "$p/paper/build.sh"; fi
+  if test -d "$p/lean"; then
+    (cd "$p/lean" && lake --wfail build Solution Challenge && lake env lean Audit.lean)
+  fi
 fi
 git status --short --untracked-files=all
 ```

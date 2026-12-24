@@ -4,7 +4,7 @@
 
 Each Palomar entry covers one Comparator configuration at a specific commit in a public GitHub repository. A configuration can cover several theorems. Start by choosing which claims from the paper to register and stating the assumptions behind each claim.
 
-This guide covers submission through the website. We checked the official requirements on 2026-12-25.
+This guide covers submission through the website. We checked the official requirements on 2026-12-25. For Hanoi, use the [project checklist](HANOI_RELEASE.md).
 
 ## 1. Check the entire repository
 
@@ -20,7 +20,7 @@ Even if you select only `01-Example-result/lean`, **files in other projects can 
 | File in `lean/` | What to include |
 | --- | --- |
 | `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | Pin Lean and its dependencies. Use exactly one Lakefile, either `lakefile.toml` or `lakefile.lean`. Commit the generated manifest. |
-| `Challenge.lean` | State the definitions and claims readers should inspect. This repository supplies complete proofs in the standalone Challenge too. Restrict imports to approved dependencies such as Lean core and supported Mathlib versions. Keep proof modules out of the imports. |
+| `Challenge.lean` | State the definitions and claims readers should inspect. The starter proves its example directly. Hanoi uses one `sorry` in this separate specification. Keep solution imports out of the specification and vice versa. |
 | `Solution.lean` | Prove the declarations with the same fully qualified names and types. Split supporting lemmas into separate modules as needed and include them in the Lake build. |
 | `Audit.lean` | Run `#print axioms` for each theorem. This repository uses the file for local checks. |
 | `comparator.json` | List the modules and declarations to compare. If another module contains the proofs, set `solution_module` accordingly. |
@@ -41,7 +41,7 @@ Start with the current [official formalization.yaml template](https://github.com
 
 The starter project uses Lean 4.36.0 and the standard library. Check the [supported toolchains](https://github.com/PalomarRegistry/PalomarSubmission/blob/main/toolchains.json) before submitting. If you add Mathlib, match its `lean-toolchain` exactly.
 
-On macOS, run these commands from the project's `lean/` directory.
+For the starter example on macOS, run these commands from its `lean/` directory. For Hanoi, use `./verify.sh` from the numbered directory instead.
 
 ```sh
 lake --wfail build Solution Challenge
