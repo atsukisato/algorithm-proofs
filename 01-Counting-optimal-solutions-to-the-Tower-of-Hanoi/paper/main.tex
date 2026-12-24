@@ -77,15 +77,22 @@ The same constants satisfy
 \]
 \end{theorem}
 
-The Frame--Stewart recurrence gives the minimum length of a transfer
-\cite{fs}. Counting the transfers of that length requires keeping track
-of how the moves of different groups of disks interleave.
+Frame and Stewart~\cite{frame,stewart} proposed recursive strategies
+for transferring a tower. Bousch~\cite{bousch} proved optimality for
+four pegs. We use agolkjaoi's Lean proof of the Frame--Stewart formula
+for the minimum length with $p\ge3$ pegs~\cite{fs}.
+For four pegs, Behrstock~\cite{oeis} tabulated the number of shortest
+transfers for $1\le n\le11$. Parisse~\cite[Corollary~5.4 and Remark~5.5]{parisse}
+counted sequences of subtower sizes in an iterative four-peg algorithm.
+For eight disks there are three such sequences, while $P_4(8)=11698$.
+
+Counting these transfers requires tracking how moves of different
+groups of disks interleave.
 For example, with four pegs and ten disks, the unique optimal split
 separates the six smallest disks from the four largest. Moving the
 small tower aside, transferring the large tower, and then restoring
 the small tower gives $2P_4(6)^2=648$ solutions. Including all legal
-interleavings gives $P_4(10)=2178$ (Section~\ref{sec:compute}),
-in agreement with OEIS~\cite{oeis}.
+interleavings gives $P_4(10)=2178$ (Section~\ref{sec:compute}).
 
 We first show that for sufficiently many disks every shortest transfer
 decomposes into three shortest transfers. For four pegs we count
@@ -118,7 +125,8 @@ We use only
 For $l<h-1$ this follows from $\Gamma_h(l)\ge l$ and $T_h(l)\le2l$.
 
 Set $q=p-1$. Suppose $k\ge1$ and $n=N_p(k)+r$ with $0\le r\le W_p(k)$.
-Following \cite[Theorem~2.7]{km}, we identify the minimizers by merging the two sequences of differences. The minimizers in \eqref{eq:fs} are precisely the splits
+We recover the domain theorem of Klav\v{z}ar and Milutinovi\'c~\cite[Theorem~2.7]{km}
+by merging the two sequences of differences. The minimizers in \eqref{eq:fs} are precisely the splits
 \begin{equation}\label{eq:split}
  \begin{gathered}
  u=N_p(k-1)+i,\qquad n-u=N_q(k)+j,\\
@@ -140,6 +148,7 @@ Place a new largest disk under the tower, clear the two pegs of all smaller disk
 Retrace the clearing sequence in reverse with the names of the two pegs exchanged.
 Conversely, any tower transfer requires at least $H_h(l)$ moves before the first move of the largest disk and at least as many after its last move, by reversal and peg symmetry.
 Thus in every shortest solution the largest disk moves exactly once, directly to the destination.
+See also Aumann et al.~\cite[Theorem~2.4]{aumann} for paths with a tower at either endpoint.
 The first half and the reversed second half are both shortest clearing sequences.
 
 Summing \eqref{eq:diff} gives, for fixed $h$,
@@ -348,6 +357,16 @@ disk~$1$ and its bottom disk is $m$. The two projections onto $B$,
 together with the central move, have length $2H_q(b-1)+1=T_q(b)$
 on the $q$ outside pegs.\pfend
 
+Aumann et al.~\cite[Conjecture~3]{aumann} conjectured that for
+$n\ge\binom{p}{2}$ each stack at the move of disk $n$ consists of
+consecutively numbered disks. Lemma~\ref{lem:struct} implies this property
+for each fixed $p$ and all sufficiently large $n$. Indeed, the stack
+on $Y$ is $[m]$, and the projected transfer has
+$n-m\ge N_{p-1}(k)\to\infty$ disks. Induction on $p$ applies to
+this transfer at the same central move, starting with the unique
+three-peg solution. This argument does not establish the conjectured
+threshold $\binom{p}{2}$.
+
 \section{The four-peg recurrence}\label{sec:compute}
 
 Put $\Delta_k=N_4(k)=k(k+1)/2$ and $\nu(n)=\max\{j:\Delta_j\le n\}$.
@@ -511,6 +530,9 @@ products over $Y$ and then $b$ proves \eqref{eq:five} and gives
 \end{equation}
 with the parity convention above. For example, at $n=10$ the only
 choice is $b=4$, so the first component is $2t_6^2=2\cdot33^2=2178$.
+At $n=11$ the two choices $b=4,5$ give
+$2(t_7^2+t_6^2)=74056628$. These values and the initial counts
+for $6\le n\le9$ agree with Behrstock's table~\cite{oeis}.
 
 \section{Determining the two constants}\label{sec:truncation}
 
@@ -764,11 +786,11 @@ The closed stages cover all disk counts, and each count belongs to
 at most two stages. Rounding changes the ratio by at most $2^{-k}$.
 The uniform expansion above converts the stage scale to $f_p(n)$.
 
-\step{Acknowledgment.}
-OpenAI Codex assisted with the manuscript, the Lean formalization
-and the verification checks.
+\step{Use of AI.}
+OpenAI Codex drafted most of the manuscript and assisted with the Lean
+formalization and verification. The author has checked and understood
+parts of the argument.
 
-\clearpage
 \appendix
 \small
 \numberwithin{equation}{section}
@@ -800,6 +822,7 @@ We also have
 \end{equation}
 These results are due to Bousch~\cite[Theorem 2.9 and Lemmas 2.2 and 2.8]{bousch}.
 See also the journal version of Grosu~\cite[Theorem~8 and Lemmas~9 and~11]{grosu}.
+We retain the capped weights in the proof of Bousch's Lemma~2.5.
 For $t\ge1$ and $s=\nu(t)$, substitution gives $\Psi_{s-1}([t])=H(t)$.
 Hence
 \begin{equation}\label{eq:drop}
@@ -1016,22 +1039,34 @@ the second half gives the same split, since the peg containing disk
 $1$ when disk $n$ moves identifies the small tower and hence its
 size.\pfend
 
-
+\clearpage
 \begin{thebibliography}{9}
 \small\raggedright
+\bibitem{frame} J.~S. Frame.
+Solution to Advanced Problem 3918.
+\emph{American Mathematical Monthly} 48 (1941), 216--217.
+\bibitem{stewart} B.~M. Stewart.
+Solution to Advanced Problem 3918.
+\emph{American Mathematical Monthly} 48 (1941), 217--219.
+\bibitem{bousch} Thierry Bousch.
+\href{https://doi.org/10.36045/bbms/1420071861}{La quatri\`eme tour de Hano\"i}.
+\emph{Bulletin of the Belgian Mathematical Society -- Simon Stevin} 21 (2014), 895--912.
 \bibitem{fs} agolkjaoi.
 \href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000099&version=1}{Frame--Stewart Optimality for the Multi-Peg Tower of Hanoi}.
 Palomar Registry, PALOMAR-2026-12-19-000099, v1 (2026).
 \href{https://github.com/agolkjaoi/frame-stewart-lean/tree/941154e5b43051f800da2db9b5345c36c0b02c5d}{Lean sources}, theorems \texttt{Hanoi.frame\_stewart\_exact} and \texttt{Hanoi.grosu\_exact} in \texttt{HanoiAllExact.lean}.
-\bibitem{oeis} OEIS Foundation Inc.
+\bibitem{oeis} Jason Behrstock.
 \href{https://oeis.org/A143807}{Sequence A143807},
-\emph{The On-Line Encyclopedia of Integer Sequences}.
+\emph{The On-Line Encyclopedia of Integer Sequences} (2008).
+\bibitem{parisse} Daniele Parisse.
+\href{https://doi.org/10.5592/CO/CCD.2020.06}{On a family of triangular arrays of natural numbers and the Tower of Hanoi with four pegs}.
+\emph{Proceedings of the 3rd Croatian Combinatorial Days} (2021), 65--93.
 \bibitem{km} Sandi Klav\v{z}ar and Uro\v{s} Milutinovi\'c.
 \href{https://doi.org/10.1007/PL00012582}{Simple explicit formulas for the Frame--Stewart numbers}.
 \emph{Annals of Combinatorics} 6 (2002), 157--167.
-\bibitem{bousch} Thierry Bousch.
-\href{https://doi.org/10.36045/bbms/1420071861}{La quatri\`eme tour de Hano\"i}.
-\emph{Bulletin of the Belgian Mathematical Society -- Simon Stevin} 21 (2014), 895--912.
+\bibitem{aumann} Simon Aumann, Katharina A.~M. G\"otz, Andreas M. Hinz, and Ciril Petr.
+\href{https://doi.org/10.37236/4252}{The number of moves of the largest disc in shortest paths on Hanoi graphs}.
+\emph{Electronic Journal of Combinatorics} 21 (2014), P4.38.
 \bibitem{grosu} Codru\c{t} Grosu.
 \href{https://doi.org/10.37236/5503}{A new lower bound for the Towers of Hanoi Problem}.
 \emph{Electronic Journal of Combinatorics} 23 (2016), P1.22.
