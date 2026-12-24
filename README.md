@@ -1,23 +1,23 @@
 # Algorithm proofs
 
-Research notes, proofs, and reproducible checks for algorithms and data structures.
+Research notes, proofs and reproducible checks for algorithms and data structures by Atsuki Sato.
 
 ## Results
 
-No results have been published here yet.
+### 01 · [Counting optimal solutions to the Tower of Hanoi](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/)
 
-<!-- Replace the line above when the first result is public. Keep one entry per result, newest first.
-### 01 · [Title](./01-Title/)
+<!-- hanoi-badges -->
+[![Lean 4.36.0 verified](https://img.shields.io/badge/Lean_4.36.0-verified-218739)](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/README.md)
+[![Palomar unregistered](https://img.shields.io/badge/Palomar-unregistered-lightgrey)](docs/HANOI_RELEASE.md#palomar)
+[![Hexagon unpublished](https://img.shields.io/badge/Hexagon-unpublished-lightgrey)](docs/HANOI_RELEASE.md#hexagon)
+<!-- /hanoi-badges -->
 
-One sentence with the model, bound, and improvement over prior work.
+25 December 2026 · [Paper](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/paper/main.pdf) · [Lean theorem](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/Hanoi/Main.lean) · [Reproduce the checks](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/#reproduction)
 
-**Verification.** State which claims are proved on paper, formalized, or checked for finite inputs.
+For every fixed number of pegs $p\ge 4$, the normalized logarithm of the number of shortest solutions has the same liminf $A$ and limsup $C$, with $0.948107<A\le0.948108$ and $2.301503<C\le2.301504$.
 
-YYYY-MM-DD · [Paper](./01-Title/paper/main.pdf) · [Lean](./01-Title/lean/) · add versioned Hexagon and Palomar links where relevant.
--->
+Lean proves both limits on the stage scale and certifies the decimal intervals. Section 5 of the paper converts the stage scale to the continuous normalization.
 
-## Reading a project
+## About this repository
 
-Each numbered directory describes one result. Start with its README for the problem, assumptions, and proof idea. The verification table connects individual claims to the proof or experiment that supports them. For a reproducible citation, use the revision linked in the project's version history.
-
-[Project layout and publication guide](PUBLISHING.md)
+The [publishing guide](PUBLISHING.md) explains how to reproduce and release each project. The [MIT license](LICENSE) covers this repository, including the manuscripts. The [Frame–Stewart sources](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/vendor/frame-stewart/) retain agolkjaoi’s MIT license.

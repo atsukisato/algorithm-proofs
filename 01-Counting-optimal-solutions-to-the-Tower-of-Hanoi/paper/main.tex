@@ -1,0 +1,1075 @@
+% Compile with pdfLaTeX. The bibliography is embedded.
+\documentclass[a4paper,11pt]{article}
+% Keep repeated builds with the same pdfTeX installation byte-identical.
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,microtype}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,footskip=13mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,59,89}
+\usepackage[unicode,colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Counting optimal solutions to the Tower of Hanoi},pdfauthor={Atsuki Sato}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Counting optimal solutions to the Tower of Hanoi}
+\fancyhead[R]{\small\sffamily\color{ink}\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.5pt}
+\newtheoremstyle{result}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{ink}}{.}{0.6em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\step}[1]{\par\smallskip\noindent{\sffamily\bfseries #1}\quad}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\poly}{\operatorname{poly}_p}
+\newcommand{\lgp}{\log_2}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\pfend}{\unskip\nobreak\hfill\(\square\)\par}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{ink}Counting optimal solutions to the Tower of Hanoi\par}
+  \vspace{0.5em}{\large Atsuki Sato\par}
+\end{center}
+
+\begin{abstract}
+How many shortest move sequences transfer a tower of $n$ disks between
+two fixed pegs? For each fixed number of pegs $p\ge4$, we give a
+normalization under which the logarithm of this count has distinct
+lower and upper limits independent of $p$. We derive an exact recurrence
+for four pegs, use it to locate each limit in an interval of width
+$10^{-6}$, and prove that both limits persist as the number of pegs
+increases.
+\end{abstract}
+
+\noindent
+Fix a source $S$ and a distinct destination $D$ among $p$ labeled pegs.
+Number the $n$ disks from smallest to largest. A move takes the top disk
+of one peg to an empty peg or onto a larger disk. Write $T_p(n)$ for the
+minimum number of moves from the tower on $S$ to the tower on $D$, and
+$P_p(n)$ for the number of distinct move sequences of that length.
+Set $T_p(0)=0$ and $P_p(0)=1$.
+
+\begin{theorem}[Universal constants]\label{thm:main}
+For $p\ge4$ and $n\ge1$, put
+\[
+ x=((p-2)!\,n)^{1/(p-2)},\qquad
+ f_p(n)=\frac{x^{p-4}2^{\,x-(p-3)/2}}{(p-4)!}.
+\]
+There exist constants $A,C$ such that for every fixed $p\ge4$,
+\[
+ \boxed{\displaystyle
+ \liminf_{n\to\infty}\frac{\lgp P_p(n)}{f_p(n)}=A,\qquad
+ \limsup_{n\to\infty}\frac{\lgp P_p(n)}{f_p(n)}=C.}
+\]
+The same constants satisfy
+\[
+ \boxed{\begin{aligned}
+  0.948107&<A\le0.948108,\\
+  2.301503&<C\le2.301504.
+ \end{aligned}}
+\]
+\end{theorem}
+
+Frame and Stewart~\cite{frame,stewart} proposed recursive strategies
+for transferring a tower. Bousch~\cite{bousch} proved optimality for
+four pegs. We use agolkjaoi's Lean proof of the Frame--Stewart formula
+for the minimum length with $p\ge3$ pegs~\cite{fs}.
+For four pegs, Behrstock~\cite{oeis} tabulated the number of shortest
+transfers for $1\le n\le11$. Parisse~\cite[Corollary~5.4 and Remark~5.5]{parisse}
+counted sequences of subtower sizes in an iterative four-peg algorithm.
+For eight disks there are three such sequences, while $P_4(8)=11698$.
+
+Counting these transfers requires tracking how moves of different
+groups of disks interleave.
+For example, with four pegs and ten disks, the unique optimal split
+separates the six smallest disks from the four largest. Moving the
+small tower aside, transferring the large tower, and then restoring
+the small tower gives $2P_4(6)^2=648$ solutions. Including all legal
+interleavings gives $P_4(10)=2178$ (Section~\ref{sec:compute}).
+
+We first show that for sufficiently many disks every shortest transfer
+decomposes into three shortest transfers. For four pegs we count
+the interleavings exactly. For more pegs we bound the number of bits
+needed to specify them and show that this cost vanishes under the
+normalization in Theorem~\ref{thm:main}.
+
+\section{Minimum lengths and optimal splits}\label{sec:dist}
+Write $[j]=\{1,\ldots,j\}$ and $F_p(n)=\lgp P_p(n)$. For $h\ge3$ and $k\ge0$, put
+\[
+ N_h(k)=\binom{k+h-3}{h-2},\qquad
+ W_h(k)=N_h(k+1)-N_h(k)=\binom{k+h-3}{h-3}.
+\]
+We call the closed interval $[N_h(k),N_h(k+1)]$ stage $k$.
+The optimality of the Frame--Stewart numbers \cite{fs} and their explicit formula \cite[Theorem~2.5]{km} give $T_3(n)=2^n-1$ and
+\begin{align}
+ T_p(n)&=\min_{0\le u<n}\{2T_p(u)+T_{p-1}(n-u)\}
+       \qquad (p\ge4,\ n\ge1),\label{eq:fs}\\
+ T_h(i)-T_h(i-1)&=2^k\qquad (N_h(k)<i\le N_h(k+1)).\label{eq:diff}
+\end{align}
+Allowing $u=0$ adds the candidate $T_{p-1}(n)$, which cannot improve on $T_p(n)$ since one can leave a peg unused.
+
+Let $\Gamma_h(l)$ be the minimum length of a sequence that moves each of $l$ disks at least once on $h$ pegs, with both endpoint configurations unrestricted.
+For $l\ge h-1$, the theorem \texttt{Hanoi.grosu\_exact} in \cite{fs}
+gives $4\Gamma_h(l)=T_h(l)+2h-1$.
+We use only
+\begin{equation}\label{eq:gamma}
+ \Gamma_h(l)\ge T_h(l)/4.
+\end{equation}
+For $l<h-1$ this follows from $\Gamma_h(l)\ge l$ and $T_h(l)\le2l$.
+
+Set $q=p-1$. Suppose $k\ge1$ and $n=N_p(k)+r$ with $0\le r\le W_p(k)$.
+We recover the domain theorem of Klav\v{z}ar and Milutinovi\'c~\cite[Theorem~2.7]{km}
+by merging the two sequences of differences. The minimizers in \eqref{eq:fs} are precisely the splits
+\begin{equation}\label{eq:split}
+ \begin{gathered}
+ u=N_p(k-1)+i,\qquad n-u=N_q(k)+j,\\
+ i+j=r,\qquad 0\le i\le W_p(k-1),\quad 0\le j\le W_q(k).
+ \end{gathered}
+\end{equation}
+Indeed, the two sequences of first differences of $2T_p$ and $T_q$ are nondecreasing.
+An optimal split takes the $n$ smallest differences from their union, counting multiplicities and taking a prefix of each sequence.
+There are $N_p(k-1)+N_q(k)=N_p(k)$ differences below $2^k$, including the first difference of $T_q$.
+The remaining $r$ terms can be chosen from the $W_p(k-1)+W_q(k)=W_p(k)$ differences equal to $2^k$.
+Any other split omits a term below $2^k$ or takes one above $2^k$.
+Since all terms are powers of two, its cost exceeds the minimum by at least $2^{k-1}$.
+
+Let $H_h(l)$ be the minimum number of moves needed to start with a tower of $l$ disks on one peg and clear both that peg and a second specified peg, using $h$ pegs. Then
+\begin{equation}\label{eq:half}
+ H_h(l)=(T_h(l+1)-1)/2.
+\end{equation}
+Place a new largest disk under the tower, clear the two pegs of all smaller disks, and move the largest disk between them.
+Retrace the clearing sequence in reverse with the names of the two pegs exchanged.
+Conversely, any tower transfer requires at least $H_h(l)$ moves before the first move of the largest disk and at least as many after its last move, by reversal and peg symmetry.
+Thus in every shortest solution the largest disk moves exactly once, directly to the destination.
+See also Aumann et al.~\cite[Theorem~2.4]{aumann} for paths with a tower at either endpoint.
+The first half and the reversed second half are both shortest clearing sequences.
+
+Summing \eqref{eq:diff} gives, for fixed $h$,
+\begin{equation}\label{eq:scale}
+ \begin{aligned}
+ T_h(N_h(k)+r)&=\Theta_h(k^{h-3}2^k)
+       &&(k\ge1,\ 0\le r\le W_h(k)),\\
+ \lgp T_h(l)&=((h-2)!\,l)^{1/(h-2)}+O_h(\lgp(l+1))
+       &&(l\ge1).
+ \end{aligned}
+\end{equation}
+Stage $k-1$ alone gives the first lower bound. For the upper bound, use $W_h(j)\le W_h(k)$ for $j\le k$ and sum a geometric series.
+The second estimate follows since $((h-2)!\,l)^{1/(h-2)}=k+O_h(1)$ throughout stage $k$.
+
+We also need a bound on the distance between arbitrary configurations of $l$ disks.
+Starting with a tower, place the disks in their prescribed positions from largest to smallest.
+Whenever the next disk must move, first transfer the tower above it to a third peg.
+The disks already placed are larger and do not obstruct these moves.
+Each step costs at most $T_h(l)+1$ moves, so routing through a tower connects any two configurations in at most $2l(T_h(l)+1)$ moves.
+
+\section{Decomposing shortest solutions}\label{sec:struct}
+Projecting a sequence onto a set of disks means deleting all other disks and their moves.
+Projection preserves legality.
+We write $\poly(k)$ for a polynomial upper bound that may depend on $p$ and may vary between occurrences.
+
+\begin{lemma}\label{lem:struct}
+Fix $p\ge4$ and let $n$ be sufficiently large.
+For every shortest solution there are a minimizing split $m$ in \eqref{eq:split} and an auxiliary peg $Y$ with the following properties.
+When the largest disk moves, $Y$ holds exactly $[m]$.
+The two halves projected onto $[m]$ are shortest solutions from $S$ to $Y$ and from $Y$ to $D$, respectively.
+The entire sequence projected onto the remaining $n-m$ disks is a shortest solution on the $q$ pegs other than $Y$.
+\end{lemma}
+
+\noindent{\sffamily\bfseries Proof.}\quad
+Write $n=N_p(k)+r$ with $0\le r\le W_p(k)$, and let $L$ be the
+$H_p(n-1)$ moves before disk $n$ moves. We work on $[n-1]$ throughout
+this clearing. Among the bottom disks of the occupied pegs at the
+end of $L$, choose the smallest, say $m$ on peg $Y$.
+Put $b=n-m$ and $B=\{m+1,\ldots,n-1\}$.
+No disk in $B$ visits $Y$. Indeed, let $v$ be the largest disk ever
+to visit $Y$ during $L$. After its first arrival we can keep $v$
+there, since no larger disk uses that peg and the smaller disks can
+move over $v$. Deleting any later moves of $v$ would still clear $S,D$.
+Minimality therefore forces $v$ to stay, so $v=m$.
+
+Call the $q$ pegs other than $Y$ the outside pegs. The projection
+onto $B$ clears $S,D$ on these pegs. If $[m]$ ever forms a tower on
+$Y$ during $L$, then
+\[
+ H_p(n-1)=|L|\ge T_p(m)+H_q(b-1)\ge H_p(n-1)
+\]
+by \eqref{eq:fs} and \eqref{eq:half}. Equality forces $m$ to be
+optimal, both projections to be shortest, and $[m]$ to stay on $Y$
+thereafter. Suppose, for a contradiction, that the tower never forms.
+
+\step{The first move of disk $m$.}
+By \eqref{eq:half} and \eqref{eq:scale}, $H_q(b-1)\le H_p(n-1)$
+gives $b\le(1+o(1))N_q(k)$ and hence $m\sim n$. We also have
+\begin{equation}\label{eq:b}
+ b\ge N_q(k)/8
+\end{equation}
+for sufficiently large $k$. Indeed, let $L'$ be the part of $L$
+strictly after the first move of $m$. That move and its predecessors
+cost at least $H_p(m-1)+1$, and all of $B$ are still on $S$.
+Every smaller disk must move in $L'$. At the start of $L'$ it is
+on a peg distinct from $S$ and the peg receiving $m$. This peg has
+no disk of label at least $m$, and none can arrive while the smaller
+disk remains there. If it stayed, the final bottom disk on that peg
+would be smaller than $m$. Thus \eqref{eq:gamma} gives
+\[
+ H_p(n-1)\ge H_p(m-1)+1+T_p(m-1)/4.
+\]
+By \eqref{eq:half} and $T_p(n)-T_p(m-i)\le(b+i)2^k$ for $i=0,1$,
+\[
+ 3b+1\ge 2^{-k}T_p(n)\ge N_q(k)/2.
+\]
+The last inequality counts stage $k-1$ alone, of width
+$W_p(k-1)=N_q(k)$. This proves \eqref{eq:b}.
+
+\step{Partitioning the path at two time scales.}
+Put $h=k-1$, $d=\floor{h/(1024q)}$, and set
+\[
+ \begin{array}{ll}
+ R=N_p(h-8d), & R_0=N_p(h-20d),\\
+ J=N_q(h-36d), & U=N_q(h-20d).
+ \end{array}
+\]
+For large $k$ we have $J<R<m$ and $b+J\ge N_q(h+4d)$. Indeed,
+$m\sim n$ gives the first assertion, and
+\[
+ \frac{J}{N_q(h+4d)}\longrightarrow
+ \left(1-\frac{40}{1024q+4}\right)^{q-2}>\frac{15}{16}.
+\]
+Consequently $N_q(h+4d)-J\le J/15\le b$ by \eqref{eq:b}.
+
+For a configuration $z$ of $L'$ let $V_a(z)$ comprise the disks
+$a<i\le m$ outside $Y$. We allow a bounded number of cuts in $L'$
+and partition each resulting piece into intervals of at most
+$2^{h-10d}$ moves, taking the full length whenever possible.
+By \eqref{eq:gamma} and \eqref{eq:scale}, some disk of $[R]$ is
+stationary throughout each interval. If it is outside $Y$, its peg
+is unused by moves of $B$. Otherwise it is on $Y$, so $V_R$ is
+constant throughout the interval. In this case select the interval
+if it contains a configuration $w$ with $|V_{R_0}(w)|\le U$,
+including either endpoint.
+
+If no such $w$ exists, subdivide that interval in the same way into
+parts of at most $2^{h-22d}$ moves. Each part has a stationary disk
+of $[R_0]$. If that disk is on $Y$, then $V_{R_0}$ is constant on
+the part and has more than $U$ members. Some member is stationary
+by \eqref{eq:gamma} on the $q$ outside pegs, since
+$2^{h-22d}<T_q(U)/4$. Hence every unselected interval, after any
+subdivision, has a stationary disk of $[m]$ outside $Y$.
+As $|L'|\le\poly(k)2^h$, the counts satisfy
+\begin{equation}\label{eq:number}
+ \begin{aligned}
+ \#\{\text{selected intervals}\}&\le\poly(k)2^{10d},\\
+ \#\{\text{all intervals}\}&\le\poly(k)2^{22d}.
+ \end{aligned}
+\end{equation}
+
+\step{Two projections with disjoint costs.}
+Adjoin $j\le J$ disks smaller than all of $B$ to the outside
+projection, retaining every move of $B$. On a selected interval
+with $|V_R|\ge j$, let the added disks follow any $j$ members of
+$V_R$ in order of relative size. This is legal by projection.
+In an unselected interval park all $j$ on the peg of the
+stationary outside disk. At the boundaries rearrange the added disks
+as needed, holding $B$ fixed. They can start on $S$ and finish on a
+peg other than $S,D$. By the distance bound in Section~\ref{sec:dist},
+\eqref{eq:scale} and \eqref{eq:number}, these rearrangements cost
+at most $\poly(k)2^{22d}2^{h-36d}=o(2^k)$ in total.
+
+On any piece where we also need the projection onto $[m-1]$ on
+$p$ pegs, keep that projection unchanged in unselected intervals.
+In each selected interval retain only the moves of $[R]$. Hold the
+disks $R<i<m$ at their initial positions up to $w$ and at their
+final positions afterwards. To join the two configurations at $w$,
+gather $[R_0]$ on $Y$, rearrange the disks $R_0<i<m$ outside $Y$
+on the $q$ outside pegs, and undo the gathering. The rearrangement
+involves at most $U$ disks because $V_R$ is constant. It puts
+the disks $R<i<m$ in their final positions and returns every disk
+$R_0<i\le R$ involved to its position at $w$. The moves of
+$[R]$ are legal regardless of the positions of larger disks.
+This preserves both endpoints of the interval at a total extra cost
+over all selected intervals of at most
+$\poly(k)2^{10d}2^{h-20d}=o(2^k)$. The two paths now charge
+disjoint sets of original moves.
+
+\step{Minimizing the number of disks outside $Y$.}
+Let $t$ be the minimum of $|V_R|$ over all configurations of $L'$,
+and let $z$ be the first attaining it. If $t\ge J$, the outside
+construction with $j=J$ gives $H_q(b+J-1)\le |L'|+o(2^k)$.
+This is impossible by $b+J\ge N_q(h+4d)$,
+\eqref{eq:half} and \eqref{eq:scale}. Thus $t<J$.
+Set $j=\max\{1,t\}$.
+
+If $m$ starts $L'$ on $Y$, let $a$ be this initial configuration.
+Otherwise let $a$ be the configuration just before $m$ first arrives
+on $Y$. At $a$, the disks $[m-1]$ avoid $Y$ and the peg from which
+$m$ moves to $Y$.
+Cut $L'$ at $a$ and $z$, in whichever order they occur. Use the
+outside construction throughout and the second projection only
+between these two cuts. For $t>0$ every selected interval supplies
+$j$ disks. For $t=0$ every selected interval before $z$ still supplies
+one disk, since $V_R$ is constant there and first becomes empty at
+$z$. Also $m$ is on $Y$ at $z$, so $a$ is no later than $z$.
+
+In this last case only the outside path is needed after $z$.
+Keep its single added disk on a peg occupied by some disk of $[m]$
+outside $Y$. Such a peg always exists by the assumption that the
+tower never forms. A move of $B$ cannot touch that peg. After any
+move of $[m]$, the added disk needs at most one move to maintain
+the condition. Entering and leaving this part costs at most two
+more moves.
+
+At $z$ choose $m-1-t$ disks of $[m-1]$ outside the set $V_R(z)$.
+All chosen disks larger than $R$ are on $Y$. Project the path
+between $a$ and $z$ onto these disks and read it from $z$ to $a$.
+Gathering the chosen disks of $[R]$ on $Y$ costs at most
+$\poly(k)2^{h-8d}=o(2^k)$. Prepending the reverse of this gathering
+gives a clearing from a tower on $Y$. Adding the costs of the two
+clearings and the prefix through the first move of $m$ gives
+\begin{equation}\label{eq:charge}
+ H_p(m-1)+1+H_p(m-1-t)+H_q(b+j-1)\le H_p(n-1)+o(2^k).
+\end{equation}
+
+\step{The contradiction.}
+Using \eqref{eq:half}, we can rewrite \eqref{eq:charge} as
+\[
+ T_p(m)+T_p(m-t)+T_q(b+j)\le T_p(n)+o(2^k).
+\]
+Take any minimizing split $u$ in \eqref{eq:split}. By \eqref{eq:diff},
+$T_p$ has a supporting line of slope $2^{k-1}$ at $u$ and $T_q$ has
+one of slope $2^k$ at $n-u$. Applying the first lower bound twice
+and the second once gives
+\[
+ T_p(m)+T_p(m-t)+T_q(b+j)
+ \ge T_p(n)+(2j-t)2^{k-1}.
+\]
+Since $2j-t\ge1$, these bounds contradict each other for large $k$.
+
+Thus the tower forms. Applying the same argument to the reversed
+second half gives the same split, since at the central move $Y$ holds
+disk~$1$ and its bottom disk is $m$. The two projections onto $B$,
+together with the central move, have length $2H_q(b-1)+1=T_q(b)$
+on the $q$ outside pegs.\pfend
+
+Aumann et al.~\cite[Conjecture~3]{aumann} conjectured that for
+$n\ge\binom{p}{2}$ each stack at the move of disk $n$ consists of
+consecutively numbered disks. Lemma~\ref{lem:struct} implies this property
+for each fixed $p$ and all sufficiently large $n$. Indeed, the stack
+on $Y$ is $[m]$, and the projected transfer has
+$n-m\ge N_{p-1}(k)\to\infty$ disks. Induction on $p$ applies to
+this transfer at the same central move, starting with the unique
+three-peg solution. This argument does not establish the conjectured
+threshold $\binom{p}{2}$.
+
+\section{The four-peg recurrence}\label{sec:compute}
+
+Put $\Delta_k=N_4(k)=k(k+1)/2$ and $\nu(n)=\max\{j:\Delta_j\le n\}$.
+For $n\ge10$ write $k=\nu(n)$ and take $\mathcal B_n=\{k\}$ if
+$n=\Delta_k$ and $\mathcal B_n=\{k,k+1\}$ otherwise.
+By \eqref{eq:split}, these are the possible sizes of the large group.
+To count transfers, we record when each large disk can move.
+
+\step{Marked transfers.}
+A letter is an unordered pair of pegs. For a word $W=W_1\cdots W_l$,
+let $M_n(S,D;W)$ count shortest transfers from $S$ to $D$ together with times
+\[
+ 0\le t_1\le\cdots\le t_l\le T_4(n)
+\]
+such that after $t_i$ moves all disks lie on pegs in $W_i$. Either peg
+may be empty. In particular $M_n(S,D;\varnothing)=P_4(n)$.
+
+For $n\ge10$ take $b\in\mathcal B_n$, $m=n-b$, and let $Y$ be one of
+the two auxiliary pegs and $Z$ the other. The large group has a unique
+three-peg transfer. The move of its largest disk forces every other
+disk of that group onto the sole spare peg, so uniqueness follows
+by induction on the two shorter transfers. Let $\Omega_b(S,D,Y)$
+consist of the first $2^{b-1}-1$ letters $\{Y,o_i\}$ from the cycle
+\eqref{eq:cycle}, where $o_i$ is the peg omitted by move $i$ of the
+three-peg transfer from $S$ to $D$ with spare peg $Z$. Then
+\begin{equation}\label{eq:weak}
+\begin{aligned}
+ M_n(S,D;W)
+   =\sum_{b,Y,\,UV=W}
+     &M_m(S,Y;U\,\Omega_b(S,D,Y))\\[-2pt]
+     {}\cdot{}&M_m(D,Y;\rev(V)\,\Omega_b(D,S,Y)).
+\end{aligned}
+\end{equation}
+The cuts $UV=W$ must have $S$ in every letter of $U$ and $D$ in
+every letter of $V$.
+
+To prove \eqref{eq:weak}, use Lemma~\ref{lem:ten}. In the first half,
+record the number of small moves preceding each large move. Large move $i$
+is legal exactly when every small disk is on $Y$ or $o_i$.
+These records are precisely the marks for
+$\Omega_b$. Equal times insert a run of large moves in their prescribed
+order. Read the other half backwards with $S,D$ exchanged.
+
+No mark of $W$ can occur from just after the first large move to just
+before the last. Indeed, throughout this interval the large disks occupy
+at least two pegs, since an intermediate full tower would contradict
+minimality of their transfer. Disk $m$ must leave $S$ before the first
+large move, and its only move in the first small transfer takes it
+directly to $Y$. By reversal it stays there until after the last large
+move. Thus at least three pegs are occupied. The marks of $W$ therefore
+split uniquely into $U$ before the first large move and $V$ after the
+last. A mark immediately before the first insertion may share its
+projected time with that insertion, as the weak inequalities allow.
+
+Conversely the two marked transfers prescribe all insertions, the central
+move of the largest disk, and all marks of $W$. The resulting transfer
+is legal and has minimum length by \eqref{eq:fs}. Its central
+configuration recovers $Y$ as the peg holding the smallest disk and
+$m$ as the largest label there. Projection then recovers both marked
+transfers, proving the identity.
+
+\step{Five counts.}
+Let $[P;A,B,C]_r$ be the first $r$ letters of the cycle
+$\{P,A\},\{P,B\},\{P,C\}$. Put $c_n=1+\nu(n-1)$ for $n\ge1$.
+Name the auxiliary pegs $a,e$ and choose any permutation $(i,j,h)$ of
+$(D,a,e)$. Set
+\[
+ L=\rev([S;i,j,h]_u),\qquad R=[D;a,e,S]_r .
+\]
+For $n\ge6$ write $V_n=(P_4(n),t_n,x_n,y_n,z_n)$. We show that the
+four auxiliary counts can be defined independently of $u,r\ge c_n$ by
+\begin{equation}\label{eq:five}
+ M_n(S,D;R)=t_n,\qquad
+ M_n(S,D;LR)=
+ \begin{cases}
+ x_n & i=D,\\
+ y_n & i=a,\\
+ z_n & i=e .
+ \end{cases}
+\end{equation}
+Thus only the last letter of $L$ matters once $R$ is fixed.
+
+\step{Initial rows.}
+The four rows needed for the induction are
+\[
+\begin{array}{r|rrrrr}
+ n&P_4(n)&t_n&x_n&y_n&z_n\\ \hline
+ 6&18&33&88&61&60\\
+ 7&2468&6085&18784&16529&13500\\
+ 8&11698&27776&93240&71116&60792\\
+ 9&11426&26405&93720&65265&56792
+\end{array}
+\]
+The Lean kernel verifies these rows by the following finite recursion.
+Encode each board as an $n$-digit base-four integer. Starting from
+the target board, compute the sets of boards that can reach it in
+exactly $t$ moves, for $0\le t\le T_4(n)$. To form the next set,
+take all legal neighbors of the current set. Reversibility proves the
+recursion, and a bit vector with $4^n$ positions stores each set.
+
+Start at the source with $T_4(n)$ moves remaining and the prescribed
+word. At each board, either leave the word unchanged or consume its
+first letter if it contains all occupied pegs. After consuming a
+letter, repeat at the same board. When leaving the board, sum over
+legal moves whose successors can reach the target in the remaining
+time. With no moves left, accept precisely at the target with the
+empty word, allowing the same letter consumption rule there. The
+choices correspond bijectively to weakly increasing mark times.
+Evaluate the empty word, $R$, and $LR$ for all orders at $u=r=c_n$.
+
+For each order we also check the counts for $R$ alone and for $L$
+alone at lengths $c_n$ and $c_n+1$. In each case the two counts agree.
+Every marking of $R$ of length $c_n$ extends by placing the next letter
+at the final time. Equality of counts forces that time for every
+extension, and weak ordering forces the same time for all later letters.
+Likewise, each extra letter prepended to $L$ must occur at time zero.
+These restrictions also hold for $LR$, since deleting either block
+leaves a marking of the other. This proves \eqref{eq:five} for the
+initial rows.
+
+\step{Induction.}
+Let $n\ge10$ and $k=\nu(n)$. For each split, $6\le m\le\Delta_k$.
+At $n=\Delta_k$ we have $m=\Delta_{k-1}$. Hence
+\[
+ c_m\le c_n-1,\qquad c_m\le k\le 2^{b-1}-1.
+\]
+We may therefore apply \eqref{eq:five} at size $m$ to either factor
+of \eqref{eq:weak}, even if one letter is removed from $L$.
+
+Fix $b\in\mathcal B_n$ and take $(t,x,y,z)=(t_m,x_m,y_m,z_m)$ for
+$m=n-b$, exchanging $y,z$ if $b$ is odd. In the first factor a prefix before
+$\Omega_b$ contributes $t$ if empty. If its last letter is $\{S,p\}$,
+the count is $x,y,z$ according as $p=Y,D,Z$. This follows from
+\eqref{eq:five} since the first two partners of $Y$ in $\Omega_b$
+are $D,Z$ for even $b$ and $Z,D$ for odd $b$, by \eqref{eq:cycle}. The same rule holds
+for the other factor with $S,D$ exchanged.
+
+For $LR$ the cut $L\mid R$ is always allowed. The first letter of $R$
+omits $S$, so a later cut is impossible. An earlier cut is possible
+only for $i=D$, and moves exactly the letter $\{S,D\}$ to the start
+of $R$. This is the preceding letter of its cycle, so the reversed
+word in the second factor still has the required form. For the
+ordinary cut the products are
+\[
+\begin{array}{c|cc}
+ \text{word}&Y=a&Y=e\\ \hline
+ \varnothing&t^2&t^2\\
+ R&tx&tz\\
+ LR,\ i=D&yx&yz\\
+ LR,\ i=a&x^2&z^2\\
+ LR,\ i=e&zx&xz
+\end{array}
+\]
+For the extra cut the second factor is $y$ and the first takes the
+values $x,z$ in some order as $Y$ varies. The extra contribution is
+therefore $y(x+z)$, independent of the order of $j,h$. Summing the
+products over $Y$ and then $b$ proves \eqref{eq:five} and gives
+\begin{equation}\label{eq:rows}
+ V_n=\sum_{b\in\mathcal B_n}\Phi_b(V_{n-b}),\qquad
+ \Phi_b(V_m)=\bigl(2t^2,\ t(x+z),\ 2y(x+z),\ x^2+z^2,\ 2xz\bigr)
+\end{equation}
+with the parity convention above. For example, at $n=10$ the only
+choice is $b=4$, so the first component is $2t_6^2=2\cdot33^2=2178$.
+At $n=11$ the two choices $b=4,5$ give
+$2(t_7^2+t_6^2)=74056628$. These values and the initial counts
+for $6\le n\le9$ agree with Behrstock's table~\cite{oeis}.
+
+\section{Determining the two constants}\label{sec:truncation}
+
+Define
+\begin{equation}\label{eq:ratios}
+ A_k=\frac{\lgp P_4(\Delta_k)}{2^k},\qquad
+ C_k=\frac{\displaystyle\max_{\Delta_k\le n\le\Delta_{k+1}}\lgp P_4(n)}{2^k}.
+\end{equation}
+We construct $A$ and $C$ as the limits of these sequences.
+Let $Q_k$ denote either $P_4(\Delta_k)$ or the maximum of $P_4(n)$
+over the closed stage $[\Delta_k,\Delta_{k+1}]$. For $0\le i\le k+1$,
+concatenating two optimal small transfers with the three-peg transfer
+in \eqref{eq:split} gives
+\begin{equation}\label{eq:advance}
+ P_4(\Delta_{k+1}+i+\eta)\ge P_4(\Delta_k+i)^2,\qquad \eta\in\{0,1\}.
+\end{equation}
+Indeed, all choices of the two small transfers give distinct solutions.
+Thus $Q_{k+1}\ge Q_k^2$ and both normalized sequences are nondecreasing.
+
+\step{Controlling the auxiliary counts.}
+For $k\ge3$ and $\Delta_k\le n\le\Delta_{k+1}$ we claim
+\begin{equation}\label{eq:aux}
+ t_n\le 2^k P_4(n),\qquad \max(x_n,y_n,z_n)\le 2^k t_n.
+\end{equation}
+The four initial rows and the single update at $n=10$ give the claim
+for $k=3$. For $k\ge4$ every contributing row $m$ lies in stage $k-1$,
+including at the shared right endpoint, where $m=\Delta_k$.
+Put $D'=2^{k-1}$. By induction $x,y,z\le D't$ even after the parity swap.
+Each summand of \eqref{eq:rows} satisfies
+\[
+ t(x+z)\le D'(2t^2),\qquad
+ \max\{2y(x+z),\,x^2+z^2,\,2xz\}\le 2D'\,t(x+z).
+\]
+Addition proves \eqref{eq:aux}.
+
+There are at most two summands, and the left endpoint uses only the
+previous left endpoint. Applying \eqref{eq:aux} in stage $k-1$ gives
+\[
+ Q_{k-1}^2\le Q_k\le 4(2^{k-1}Q_{k-1})^2=2^{2k}Q_{k-1}^2
+ \qquad(k\ge4).
+\]
+Consequently $L_k=2^{-k}\lgp Q_k$ has a finite limit $L$ and
+\[
+ 0\le L-L_k\le\sum_{j>k}2j\,2^{-j}=\frac{2(k+2)}{2^k}\qquad(k\ge3).
+\]
+Write $A=\lim_k A_k$ and $C=\lim_k C_k$.
+
+\step{Certifying the decimal intervals.}
+Put $v_{k,r}=V_{\Delta_k+r}$ for $0\le r\le k+1$, taking
+zero outside this range. For $k\ge3$, the recurrence on a whole stage is
+\[
+ v_{k+1,r}=(G_kv_k)_r
+   :=\Phi_{k+1}(v_{k,r})+\Phi_{k+2}(v_{k,r-1}),\qquad 0\le r\le k+2.
+\]
+The two ends use just one summand each. For $A$ we retain only $r=0$
+at every stage. For $C$ we keep the full array, including both ends.
+The last row of stage 3 is $V_{10}=\Phi_4(V_6)$.
+
+Start with $e_3=0$ and $B^-_3=B^+_3=v_3$. At each step choose any integer
+$s\ge0$ and set, componentwise,
+\[
+ e_{k+1}=2e_k+s,\qquad
+ B^-_{k+1}=\left\lfloor G_kB^-_k/2^s\right\rfloor,\qquad
+ B^+_{k+1}=\left\lceil G_kB^+_k/2^s\right\rceil.
+\]
+Every component of $G_k$ is a homogeneous quadratic with nonnegative
+coefficients. Thus $2^{e_k}B^-_k\le v_k\le 2^{e_k}B^+_k$ implies the same
+inequalities at $k+1$. To keep the integers small we take the least
+$s$ for which every retained entry of $G_kB^+_k$ is less than $2^{27+s}$.
+
+Let $\ell,u$ be the largest first components of $B^-_k,B^+_k$ among the
+retained rows. If $2^b\le\ell\le u\le2^{b+1}$, the corresponding limit
+$D\in\{A,C\}$ satisfies
+\begin{equation}\label{eq:digits}
+ \frac{e_k+b}{2^k}\le D\le
+ \frac{e_k+b+1+2(k+2)}{2^k}.
+\end{equation}
+Starting at $k=3$, the 24 updates give
+\[
+\begin{array}{c|r|rr|c|r}
+ D & e_{27} & \ell & u & b & e_{27}+b\\ \hline
+ A & 127252818 & 151 & 162 & 7 & 127252825\\
+ C & 308902521 &  64 &  87 & 6 & 308902527
+\end{array}
+\]
+Adding 59 to the last column gives the upper numerators in
+\eqref{eq:digits}. Cross-multiplication proves the stated decimal
+bounds in Theorem~\ref{thm:main}. The Lean kernel
+checks the integer inequalities for these shifts.
+
+
+\section{Universality of the two limits}\label{sec:limits}
+
+For the next two steps fix $p\ge5$ and put $q=p-1$.
+
+\step{How far can the two groups interleave?}
+In Lemma~\ref{lem:struct}, call $[m]$ the small disks and the remaining
+$b=n-m$ disks the large disks. Consider the shortest transfer of $[m]$ to
+$Y$ obtained by projection. Until the transfer is complete, let $h$ be
+the largest small disk outside $Y$. All small disks larger than $h$ are
+already on $Y$ and stay there, since we could delete any subsequent moves
+of those disks. The next move of $h$ takes it directly to $Y$. Indeed,
+if it moved between two other pegs, these pegs would contain no small
+disk except $h$ at the time of the move. Omitting the move and swapping
+the names of the two pegs throughout the remaining projected path would
+shorten the transfer.
+
+The large-disk moves made before $[m]$ reaches $Y$ form a prefix of
+the shortest transfer on $q=p-1$ pegs. The value of $h$ drops whenever
+$h$ moves, so this prefix splits into at most $m$ intervals. Throughout
+each interval, $h$ blocks a fixed one of the $q$ pegs.
+
+Suppose $d>0$ distinct large disks move in the prefix. They are the
+$d$ smallest in their group. The other large disks remain fixed and
+impose no restriction on them. Thus the prefix is shortest between its
+endpoints even after projection onto these $d$ disks, since a shorter
+path could replace it in the $q$-peg transfer. By Section~\ref{sec:dist},
+its length $t$ is at most $d(T_q(d)+1)$, since one endpoint is a tower.
+
+Add a tower of $d$ still smaller disks. Place it initially on a peg
+different from the one blocked in the first interval, then transfer it to
+the blocked peg. Whenever the blocked peg changes, move the added tower
+to the new one. During each interval the original moves avoid this peg,
+so the resulting path is legal. The initial transfer moves every added
+disk, and the prefix moves each of the $d$ active disks. Projecting onto
+these $2d$ disks and applying \eqref{eq:gamma} gives
+\[
+ T_q(2d)\le 4\bigl(t+mT_q(d)\bigr)
+ \le 4(d+m)(T_q(d)+1).
+\]
+By \eqref{eq:scale}, the ratio $T_q(2d)/(T_q(d)+1)$ grows at least as
+$2^{\Omega_q(d^{1/(q-2)})}$. Hence $d=O_p((1+\lgp n)^{q-2})$. A second
+application of \eqref{eq:scale} bounds $t$ by a polynomial in $n$.
+The case $d=0$ is immediate. Reversing the solution gives the same bound
+for the suffix that interleaves with the final small-disk transfer.
+
+\step{The logarithm of the count.}
+Fix the split, the auxiliary peg and the three projected transfers.
+Record the positions of the large moves in the prefix and suffix,
+counting from the start and end of the solution, respectively.
+These lists recover the order of moves. Read from each end until the
+corresponding small transfer has made $T_p(m)$ moves, inserting the
+recorded large moves at their stated positions. All remaining moves
+belong to the large transfer. Each position takes $O_p(k+1)$ bits by
+\eqref{eq:scale}. Since $n$ is polynomially bounded in $k$, the entire
+record, including the split, peg and list lengths, takes at most
+$\poly(k)$ bits.
+
+Conversely, for any fixed optimal split and auxiliary peg, choose the
+three transfers independently and concatenate them in the order small,
+large, small. Distinct choices yield distinct shortest solutions. Thus
+\begin{equation}\label{eq:count}
+ 0\le F_p(n)-\max_{u\text{ satisfying }\eqref{eq:split}}
+ \{2F_p(u)+F_q(n-u)\}\le \poly(k).
+\end{equation}
+Increasing the polynomial's constant term covers the finitely many
+small $n$ outside Lemma~\ref{lem:struct}. For every $p\ge4$ define the arrays
+\[
+ g_{p,k}(r)=2^{-k}F_p(N_p(k)+r),\qquad 0\le r\le W_p(k).
+\]
+We include both endpoints, so the right endpoint value is twice the
+left endpoint value of the next stage. For $p\ge5$, dividing \eqref{eq:count} by
+$2^k$ and using \eqref{eq:split} gives, for $k\ge1$,
+\begin{equation}\label{eq:max}
+ 0\le g_{p,k}(r)-\max_{i+j=r}\{g_{p,k-1}(i)+g_{q,k}(j)\}
+                   \le 2^{-k}\poly(k).
+\end{equation}
+Each index ranges over the domain of its array.
+
+\step{Propagation across peg counts.}
+For $p\ge4$, set
+\[
+ D_{p,k}=\binom{k+p-4}{p-4},\qquad
+ h_{p,k}(r)=\frac{g_{p,k}(r)}{D_{p,k}},\qquad
+ \frac{W_p(k)}{D_{p,k}}=\frac{k+p-3}{p-3}.
+\]
+In particular $D_{4,k}=1$. For $p\ge5$, iterating \eqref{eq:max}
+at fixed $p$ gives
+\begin{equation}\label{eq:sum}
+ g_{p,k}(r)=
+ \max_{\substack{\sum_{j=0}^k t_j=r\\0\le t_j\le W_{p-1}(j)}}
+ \sum_{j=0}^k g_{p-1,j}(t_j)+O_p(1).
+\end{equation}
+Indeed, both stage-zero arrays vanish at offsets $0,1$. The errors are
+summable, and each feasible allocation yields admissible intermediate
+offsets by summation. Pascal's identity gives
+\[
+ W_p(k)=\sum_{j=0}^k W_{p-1}(j),\qquad
+ D_{p,k}=\sum_{j=0}^k D_{p-1,j}.
+\]
+Dividing \eqref{eq:sum} by $D_{p,k}$ thus gives a maximum of weighted
+averages with an error tending to zero. The lower inequality holds
+without any error, by concatenation. Any fixed initial set of stages
+has vanishing total weight. At offset zero all $t_j$ must be zero.
+Starting with \eqref{eq:ratios}, induction on $p$ now gives
+\begin{equation}\label{eq:extrema}
+ h_{p,k}(0)\longrightarrow A,\qquad
+ \max_r h_{p,k}(r)\le C+o(1).
+\end{equation}
+
+Fix a four-peg stage $J$ and an offset $i\in[0,J+1]$, and let
+$l=J+1-i$. We claim that uniformly over the indicated offsets,
+\begin{equation}\label{eq:band}
+ h_{p,k}(r)\ge g_{4,J}(i)-o(1)
+ \quad\text{if}\quad
+ iD_{p,k}\le r\le W_p(k)-lD_{p,k}.
+\end{equation}
+For $p=4$, \eqref{eq:advance} propagates the value at $i$ to every
+offset from $i$ through $i+k-J$. Suppose the claim holds for $p-1$.
+For each sufficiently late stage $j$ restrict $t_j$ in \eqref{eq:sum}
+to the interval in \eqref{eq:band} for $p-1,j$. It is nonempty since
+$W_{p-1}(j)/D_{p-1,j}\to\infty$. Use the whole range at earlier stages.
+The sum of the lower endpoints is at most $iD_{p,k}$, and the sum of
+the upper endpoints is at least $W_p(k)-lD_{p,k}$. Integer intervals
+attain every intermediate sum. The weighted lower bounds therefore give
+\eqref{eq:band}, since the weighted average of the errors tends to zero.
+
+\step{Normalization.}
+Write $\alpha=r/W_p(k)$. Uniformly over the stage,
+\[
+ (p-2)!\,n=k^{p-2}+(p-2)\bigl((p-3)/2+\alpha\bigr)k^{p-3}
+             +O_p(k^{p-4}).
+\]
+Thus $x=k+(p-3)/2+\alpha+O_p(k^{-1})$ and
+$f_p(n)=2^k D_{p,k}2^\alpha(1+O_p(k^{-1}))$.
+It remains to bound $2^{-\alpha}h_{p,k}(r)$.
+
+For fixed $J$, eventually $W_p(k)\ge2(J+1)D_{p,k}$.
+For $r<(J+1)D_{p,k}$, we have $\alpha=o(1)$ and \eqref{eq:band}
+with $i=0$ gives the lower bound $A_J-o(1)$. For the other offsets,
+take $i=J+1$. This gives $h_{p,k}(r)\ge 2A_{J+1}-o(1)$, and
+$2^\alpha\le2$. Letting $J\to\infty$ proves the lower bound $A$
+for the lower limit. Equality follows at $r=0$ by \eqref{eq:extrema}.
+
+The upper limit is at most $C$ by \eqref{eq:extrema}. For each fixed
+$J$, choose $i$ attaining $C_J$ and use $r=iD_{p,k}$ in \eqref{eq:band}.
+Then $\alpha\to0$, so the upper limit is at least $C_J$. Letting
+$J\to\infty$ proves equality and completes Theorem~\ref{thm:main}.\pfend
+
+\step{Formal verification.}
+The Lean theorem \texttt{Hanoi.main\_theorem} proves both limit
+identities on the stage scale and both decimal intervals for the same
+constants. The proof includes the path decompositions, the four initial
+rows and the counting argument. It uses strict rational comparisons
+with $\floor{\lgp P_p(n)}$ normalized by $2^kD_{p,k}2^\alpha$.
+For a rational threshold $a/b$ with $b>0$, the lower-limit test asks
+whether some rational $c/d>a/b$ is exceeded at every offset of every
+sufficiently late stage. The upper-limit test asks whether some such
+$c/d$ is exceeded at some offset in arbitrarily late stages.
+The closed stages cover all disk counts, and each count belongs to
+at most two stages. Rounding changes the ratio by at most $2^{-k}$.
+The uniform expansion above converts the stage scale to $f_p(n)$.
+
+\step{Use of AI.}
+OpenAI Codex drafted most of the manuscript and assisted with the Lean
+formalization and verification. The author has checked and understood
+parts of the argument.
+
+\appendix
+\small
+\numberwithin{equation}{section}
+\numberwithin{lemma}{section}
+\section{The four-peg decomposition from ten disks onward}\label{sec:4}
+
+Lemma~\ref{lem:struct} gives no explicit starting point for the counting
+recurrence. We now prove its conclusion for four pegs and every
+$n\ge10$. Write $T=T_4$, $H=H_4$, and set
+\[
+ w_i=2^{\nu(i-1)},\qquad w(E)=\sum_{i\in E}w_i.
+\]
+By \eqref{eq:diff}, $w([t])=T(t)$ and
+$T(\Delta_j+r)=1+(j+r-1)2^j$ for $0\le r\le j+1$.
+
+\step{Bousch's lower bound.}
+With disk labels starting at one, define
+\[
+ \Psi_l(E)=(1-l)2^l-1+\sum_{i\in E}\min(w_i,2^l),\qquad
+ \Psi(E)=\max_{l\in\mathbb Z_{\ge0}}\Psi_l(E).
+\]
+If all disks of $E$ occupy one peg in a configuration, and that peg
+and one other peg are empty in a second configuration, then the distance
+between the configurations is at least $\Psi(E)$. This follows from
+the bound for the entire peg since $\Psi$ is monotone under inclusion.
+We also have
+\begin{equation}\label{eq:bousch}
+ \Psi([t])=H(t),\qquad \Psi(A')+\Psi(B')\ge (T(|A'\cup B'|+3)-5)/4.
+\end{equation}
+These results are due to Bousch~\cite[Theorem 2.9 and Lemmas 2.2 and 2.8]{bousch}.
+See also the journal version of Grosu~\cite[Theorem~8 and Lemmas~9 and~11]{grosu}.
+We retain the capped weights in the proof of Bousch's Lemma~2.5.
+For $t\ge1$ and $s=\nu(t)$, substitution gives $\Psi_{s-1}([t])=H(t)$.
+Hence
+\begin{equation}\label{eq:drop}
+ \Psi([t]\setminus U)\ge H(t)-\sum_{i\in U}\min(w_i,2^{s-1})
+                    \ge H(t)-w(U)\qquad(U\subseteq[t]).
+\end{equation}
+Equality between the two extremes requires $U\subseteq[\Delta_s]$.
+The bound by $H(t)-w(U)$ also holds for $t=0$.
+
+\begin{lemma}\label{lem:marks}
+Consider a path on $[t]$ that starts with peg $3$ and one other peg
+empty and ends with a nonempty set $V$ on peg $1$ and all remaining
+disks on peg $3$. Suppose its length is $H(t)-w(V)$. Mark configurations
+at strictly increasing times such that at mark $i$ all disks lie on
+pegs $\{3,a_i\}$ and the labels $a_i$ follow a fixed cyclic order
+through $0,1,2$. Then there are at most $\nu(t)$ marks.
+\end{lemma}
+\noindent{\sffamily\bfseries Proof.}\quad
+Put $s=\nu(t)$. By \eqref{eq:drop}, the path is shortest even when we
+allow any initial configuration satisfying the empty-peg condition.
+Moreover, $V\subseteq[\Delta_s]$. If $U$ is the set outside peg $3$ at
+any time, reaching that configuration takes at least $H(t)-w(U)$ moves.
+Thus $w(U)\ge w(V)>0$, so each mark has a unique label.
+
+The largest disk outside peg $3$ cannot move between two pegs other
+than $3$. At such a move it would be the only disk on those two pegs.
+Swapping their names throughout the preceding path and omitting that
+move would shorten the path while preserving the initial condition.
+Also, if all disks above a given label are on peg $3$ both at some
+time and at the end, they stay there from that time on. Otherwise we
+could delete all their subsequent moves.
+
+We argue by induction on $t$, with no marks to consider if $t=0$.
+Assume there is a mark, and let $U$ refer to the first one. Write
+$d=\max U$ and $h=\max V$.
+
+\step{Case $d>h$.}
+All disks larger than $d$ stay on peg $3$ from the first mark on.
+Disk $d$ moves directly to peg $3$ and stays there. The next mark
+must follow this move because its label must differ from the first.
+Split the path at the first mark and immediately before and after
+the move of $d$. In the second part, the peg initially holding
+$U\setminus\{d\}$ and peg $3$ are both clear of $[d-1]$ at the end.
+They are still clear of $[d-1]$ at the start of the fourth part.
+Apply \eqref{eq:drop} to the first part and to the projections of
+the second and fourth parts onto $[d-1]$. The total length is at least
+\[
+ \begin{aligned}
+ &H(t)-w(U)+H(d-1)-w([d]\setminus U)+1+H(d-1)-w(V)\\
+ &\hspace{20mm}=H(t)-w(V),
+ \end{aligned}
+\]
+where $2H(d-1)+1=w([d])$. Every bound is tight. Equality for the
+first part gives $d\le\Delta_s$. The fourth part on $[d-1]$ satisfies
+the hypotheses of the lemma. By induction there are at most
+$\nu(d-1)\le s-1$ further marks.
+
+\step{Case $d=h$.}
+If $d$ moved to peg $3$, we could split at its first such move as
+above. In the last part projected onto $[d-1]$, the final set outside
+peg $3$ would be $V\setminus\{h\}$. This increases the lower bound
+by $w_h$, a contradiction. Thus $d$ stays on its peg and only the
+first mark is possible.
+
+\step{Case $d<h$.}
+All disks larger than $h$ stay on peg $3$. Disk $h$ moves once from
+peg $3$ to peg $1$. Indeed, we could delete any excursion back to
+peg $3$, and $h$ cannot move between two other pegs while it is the
+largest disk outside peg $3$.
+
+Suppose a mark with label $1$ occurs before this move, and let $U'$
+be the set outside peg $3$ at that mark. Just before $h$ moves,
+$[h-1]$ avoids pegs $1$ and $3$. Splitting at this mark and at the
+move of $h$ as above gives a lower bound of
+\[
+ \begin{aligned}
+ &H(t)-w(U')+H(h-1)-w([h-1]\setminus U')+1\\
+ &\hspace{12mm}{}+H(h-1)-w(V\setminus\{h\})=H(t)-w(V)+2w_h,
+ \end{aligned}
+\]
+a contradiction. By cyclicity there are at most two marks before $h$
+moves and at most one afterwards. This suffices for $s\ge3$. For $s=1$
+we cannot have $d<h\le1$. For $s=2$ we have $2\le h\le3$, so
+$U\subseteq[2]$ and at most $w(U)-w(V)\le3-2=1$ moves remain after
+the first mark. Disk $h$ must move, so $w(U)>w(V)$ and some disk of
+$U\setminus V$ must also move, a contradiction.\pfend
+
+\begin{lemma}\label{lem:ten}
+For four pegs, the conclusion of Lemma~\ref{lem:struct} holds for
+every $n\ge10$.
+\end{lemma}
+\noindent{\sffamily\bfseries Proof.}\quad
+Label the source and destination pegs $0$ and $1$. Put $k=\nu(n)\ge4$
+and $N=n-1$. During the $H(N)$ moves preceding the move of disk $n$,
+we consider only the disks $[N]$. An empty peg in this first half
+may still hold disk $n$.
+Disk $N$ moves exactly once in this first half. Any excursion back to
+peg $0$ could be deleted. For a move between two other pegs, swapping
+their names throughout the preceding path would save that move and
+preserve the starting tower. Call the peg receiving disk $N$ peg $2$,
+and let $z$ be the configuration just after this move.
+
+Peg $3$ must be used, since otherwise transferring $[N]$ to peg $2$
+would require $2^N-1>H(N)$ moves. Let $m$ be the largest disk to visit
+peg $3$ in the first half, and let $y$ be the configuration just after
+its first arrival there. Disk $m$ stays there, since deleting its later
+moves would still leave pegs $0$ and $1$ clear of $[N]$ at the end.
+Write
+\[
+ t=m-1,\qquad K=N-m\ge1,\qquad b=K+1=n-m,\qquad u=\nu(N).
+\]
+Call the $K-1$ disks $m+1,\ldots,N-1$ the intermediate disks.
+At $z$ they are all on peg $1$, since they avoid peg $3$ and must
+clear pegs $0$ and $2$ for the move of $N$.
+
+\step{Configuration $y$ precedes $z$.}
+Suppose instead that $y$ follows $z$. At least $H(N-1)$ moves precede
+the move of $N$, leaving at most $H(N)-H(N-1)=2^{u-1}$ moves including
+that move. If $K\ge u$, the intermediate disks alone require at least
+$2^{K-1}-1$ moves after $z$ to reach peg $2$ from peg $1$ on three
+pegs. Adding the move of $N$ and the arrival of $m$ on peg $3$ exceeds
+the remaining budget.
+
+If $K<u$, then $t=N-K-1\ge\Delta_{u-1}$. At $y$, the disks $[t]$
+occupy at most two of pegs $0,1,2$, since they avoid both peg $3$
+and the peg from which $m$ just moved. Partition $[t]$ into a set $A'$
+on peg $0$ or $2$ and a set $B'$ on a different peg, either $0$ or $1$.
+Either set may be empty. At $z$, the disks $[t]$ avoid pegs $0$ and $2$,
+and at the end of the first half they avoid pegs $0$ and $1$.
+Applying Bousch's bound from $z$ to $y$ and then from $y$ to the end
+of the first half, we find that the moves of $[t]$ alone number at least
+\[
+ \Psi(A')+\Psi(B')\ge H(t+2)/2-1\ge 2^{u-1}-1.
+\]
+The first inequality uses \eqref{eq:bousch} and \eqref{eq:half}.
+The second uses $u\ge3$ and $H(\Delta_{u-1}+2)=(u+1)2^{u-2}$.
+Adding the same two moves again yields a contradiction.
+
+\step{Equality in the lower bounds.}
+At $z$, let $A'$ consist of the disks of $[t]$ on peg $3$ and let $B'$
+consist of all disks on peg $1$. Then $|A'\cup B'|=n-3$.
+Count separately the moves of $[t]$ before $m$ first moves, the
+arrival of $m$ on peg $3$, the moves of $[t]$ from $y$ to $z$, the
+moves of intermediate disks up to $z$, the move of $N$, and all moves
+after $z$ in the first half. These classes are disjoint. At $y$,
+$[t]$ avoids peg $3$ and one other peg, so Bousch's bound applies to
+the third class. It also applies to the last class since pegs $0$
+and $1$ are cleared. Hence
+\begin{equation}\label{eq:equal}
+ \begin{aligned}
+ H(N)&\ge H(t)+1+\Psi(A')+(2^{K-1}-1)+1+\Psi(B')\\
+     &\ge H(t)+1+2^{K-1}+(T(n)-5)/4.
+ \end{aligned}
+\end{equation}
+By \eqref{eq:half}, this implies $T(n)\ge2T(m)+2^b-1$.
+The reverse inequality follows from \eqref{eq:fs}, so all bounds are
+tight and $m$ is an optimal split. Only the arrival of $m$ on peg $3$
+was counted among its moves, so it moved directly from peg $0$ to
+peg $3$. Thus the intermediate disks could not move before $y$.
+
+\step{Small disks remaining on peg $1$.}
+Put $V=[t]\setminus A'$ and $s=\nu(t)$. Then
+$B'=V\cup\{m+1,\ldots,N-1\}$. By \eqref{eq:split}, $b\in\{k,k+1\}$,
+$\Delta_{k-1}\le m\le\Delta_k$, and hence $m\ge\Delta_{b-2}$ and
+$1\le s\le k-1$. Each of the $b-2$ intermediate disks has weight at
+least $2^{b-2}$, so
+\[
+ \Psi(B')\ge\Psi_{b-2}(B')
+       =2^{b-2}-1+\sum_{v\in V}\min(w_v,2^{b-2}).
+\]
+Add this bound to \eqref{eq:drop} with $U=V$. Since $s-1\le b-2$,
+the sum is at least $H(t)+2^{b-2}-1$. By equality in \eqref{eq:equal}
+and $T(n)=2T(m)+2^b-1$, this is exactly $\Psi(A')+\Psi(B')$.
+In particular, $\Psi(A')=\Psi_{s-1}(A')$.
+
+At $z$ every disk of $V$ lies above the intermediate disks on peg $1$.
+There is at least one such intermediate disk since $b\ge4$, and it
+arrived after $y$. Thus every disk of $V$ moved between $y$ and $z$.
+If some $v\in V$ exceeded $\Delta_s$, delete it from this path on
+$[t]$ and decrease every larger label by one. This leaves all surviving
+weights capped at $2^{s-1}$ unchanged. Since $v\notin A'$, the value
+of $\Psi_{s-1}$ on the relabeled set $A'$ is unchanged as well.
+The shorter path would violate this lower bound, which the original
+path already attains. Hence $V\subseteq[\Delta_s]$, and the projection
+onto $[t]$ from $y$ to $z$ has length $H(t)-w(V)$.
+
+For a shortest three-peg transfer of $b$ disks from $S$ to $D$ with
+spare peg $Z$, let $o_i$ be the peg unused by move $i$. The sequence
+of these pegs repeats the cycle
+\begin{equation}\label{eq:cycle}
+ (Z,D,S)\quad (b\text{ odd}),\qquad
+ (D,Z,S)\quad (b\text{ even}).
+\end{equation}
+This follows by induction from the three-peg recurrence. The first
+and last transfers of $b-1$ disks use the orders $(S,Z,D)$ and
+$(Z,D,S)$ for source, destination and spare. The central move leaves
+$Z$ unused and occurs at position $2^{b-1}$, congruent to $1$ or $2$
+modulo $3$ according as $b$ is odd or even.
+
+By equality in \eqref{eq:equal}, the large disks make $2^{K-1}$ moves
+from $y$ to $z$. They transfer the intermediate disks optimally from
+peg $0$ to peg $1$ on three pegs and then move $N$ to peg $2$.
+This is the prefix of the three-peg solution for $b$ disks from peg $0$
+to peg $1$. During each such move, $[t]$ is confined to peg $3$ and
+the unused peg $o_i$. If $V$ is nonempty, the projected path on $[t]$
+therefore has a mark at each of these moves. Consecutive marks occur
+at distinct projected times because their labels differ by
+\eqref{eq:cycle} and some disk always lies outside peg $3$, as in
+the proof of Lemma~\ref{lem:marks}. That lemma gives $2^{K-1}\le s$,
+contradicting $2^{K-1}\ge2^{k-2}>k-1\ge s$. Hence $V$ is empty.
+At $z$ all of $[m]$ is on peg $3$. The equality argument at the
+start of the proof of Lemma~\ref{lem:struct} now applies. Reversing
+the second half gives the same split, since the peg containing disk
+$1$ when disk $n$ moves identifies the small tower and hence its
+size.\pfend
+
+\clearpage
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{frame} J.~S. Frame.
+Solution to Advanced Problem 3918.
+\emph{American Mathematical Monthly} 48 (1941), 216--217.
+\bibitem{stewart} B.~M. Stewart.
+Solution to Advanced Problem 3918.
+\emph{American Mathematical Monthly} 48 (1941), 217--219.
+\bibitem{bousch} Thierry Bousch.
+\href{https://doi.org/10.36045/bbms/1420071861}{La quatri\`eme tour de Hano\"i}.
+\emph{Bulletin of the Belgian Mathematical Society -- Simon Stevin} 21 (2014), 895--912.
+\bibitem{fs} agolkjaoi.
+\href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000099&version=1}{Frame--Stewart Optimality for the Multi-Peg Tower of Hanoi}.
+Palomar Registry, PALOMAR-2026-12-19-000099, v1 (2026).
+\href{https://github.com/agolkjaoi/frame-stewart-lean/tree/941154e5b43051f800da2db9b5345c36c0b02c5d}{Lean sources}, theorems \texttt{Hanoi.frame\_stewart\_exact} and \texttt{Hanoi.grosu\_exact} in \texttt{HanoiAllExact.lean}.
+\bibitem{oeis} Jason Behrstock.
+\href{https://oeis.org/A143807}{Sequence A143807},
+\emph{The On-Line Encyclopedia of Integer Sequences} (2008).
+\bibitem{parisse} Daniele Parisse.
+\href{https://doi.org/10.5592/CO/CCD.2020.06}{On a family of triangular arrays of natural numbers and the Tower of Hanoi with four pegs}.
+\emph{Proceedings of the 3rd Croatian Combinatorial Days} (2021), 65--93.
+\bibitem{km} Sandi Klav\v{z}ar and Uro\v{s} Milutinovi\'c.
+\href{https://doi.org/10.1007/PL00012582}{Simple explicit formulas for the Frame--Stewart numbers}.
+\emph{Annals of Combinatorics} 6 (2002), 157--167.
+\bibitem{aumann} Simon Aumann, Katharina A.~M. G\"otz, Andreas M. Hinz, and Ciril Petr.
+\href{https://doi.org/10.37236/4252}{The number of moves of the largest disc in shortest paths on Hanoi graphs}.
+\emph{Electronic Journal of Combinatorics} 21 (2014), P4.38.
+\bibitem{grosu} Codru\c{t} Grosu.
+\href{https://doi.org/10.37236/5503}{A new lower bound for the Towers of Hanoi Problem}.
+\emph{Electronic Journal of Combinatorics} 23 (2016), P1.22.
+\href{https://arxiv.org/abs/1508.04272}{arXiv:1508.04272}.
+\end{thebibliography}
+\end{document}

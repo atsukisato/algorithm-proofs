@@ -4,13 +4,13 @@
 
 Each Palomar entry covers one Comparator configuration at a specific commit in a public GitHub repository. A configuration can cover several theorems. Start by choosing which claims from the paper to register and stating the assumptions behind each claim.
 
-This guide covers submission through the website. We checked the official requirements on 2026-12-25.
+This guide covers submission through the website. We checked the official requirements on 2026-12-25. For Hanoi, use the [project checklist](HANOI_RELEASE.md).
 
 ## 1. Check the entire repository
 
 Even if you select only `01-Example-result/lean`, **files in other projects can cause verification to fail**. Check these constraints whenever you add a project.
 
-- Place the full text of one accepted license at the repository root, preferably in `LICENSE`. Check compatibility with coauthors' agreements and existing code before choosing a license. Set each project's `project.license` to the exact SPDX identifier that Palomar detects.
+- The [root license](../LICENSE) covers the whole repository. Check compatibility with coauthors’ agreements and existing code. Set each project's `project.license` to the exact SPDX identifier that Palomar detects.
 - Keep the checkout at or below 500 MiB. Exclude Git submodules, Git LFS pointers, compiled Lean files and native build artifacts. Store large datasets separately and document where to find them, which version to use, the expected checksum and how to regenerate them.
 - Use the `module` header in every `.lean` file, including those outside the selected project. Keep each file within 10,000 lines, counting blanks and comments. Only `lakefile.lean` is exempt from the header requirement. Palomar rejects `.lean` symlinks. The Challenge file must fit within both 1,000 lines and 100 KiB.
 - Keep templates under version control with the `.in` suffix. The generated list reversal example tests the setup. Replace it with the research result before submission.
@@ -20,7 +20,7 @@ Even if you select only `01-Example-result/lean`, **files in other projects can 
 | File in `lean/` | What to include |
 | --- | --- |
 | `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | Pin Lean and its dependencies. Use exactly one Lakefile, either `lakefile.toml` or `lakefile.lean`. Commit the generated manifest. |
-| `Challenge.lean` | State the definitions and claims readers should inspect. Intentional `sorry` placeholders are allowed here. Restrict imports to approved dependencies such as Lean core and supported Mathlib versions. Keep proof modules out of the imports. |
+| `Challenge.lean` | State the definitions and claims readers should inspect. The starter proves its example directly. Hanoi uses one `sorry` in this separate specification. Keep solution imports out of the specification and vice versa. |
 | `Solution.lean` | Prove the declarations with the same fully qualified names and types. Split supporting lemmas into separate modules as needed and include them in the Lake build. |
 | `Audit.lean` | Run `#print axioms` for each theorem. This repository uses the file for local checks. |
 | `comparator.json` | List the modules and declarations to compare. If another module contains the proofs, set `solution_module` accordingly. |
@@ -41,15 +41,14 @@ Start with the current [official formalization.yaml template](https://github.com
 
 The starter project uses Lean 4.36.0 and the standard library. Check the [supported toolchains](https://github.com/PalomarRegistry/PalomarSubmission/blob/main/toolchains.json) before submitting. If you add Mathlib, match its `lean-toolchain` exactly.
 
-On macOS, run these commands from the project's `lean/` directory.
+For the starter example on macOS, run these commands from its `lean/` directory. For Hanoi, use `./verify.sh` from the numbered directory instead.
 
 ```sh
-lake build
+lake --wfail build Solution Challenge
 lake env lean Audit.lean
-lake build Challenge
 ```
 
-The first command builds the proof. Inspect the second command's output for axiom dependencies. The third should report `sorry` warnings only for the intended holes in Challenge. A successful build alone cannot establish that the two statements agree.
+The first command builds both modules with warnings treated as errors. Inspect the second command's output for axiom dependencies. A successful build alone cannot establish that the two statements agree.
 
 On Linux with bubblewrap (`bwrap`), run Comparator from the same `lean/` directory.
 

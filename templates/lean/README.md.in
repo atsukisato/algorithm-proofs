@@ -7,12 +7,11 @@
 Install Git and [elan](https://github.com/leanprover/elan). From this directory, run
 
 ```sh
-lake build
+lake --wfail build Solution Challenge
 lake env lean Audit.lean
-lake build Challenge
 ```
 
-The default target builds Solution. Inspect the printed axiom dependencies of every advertised theorem. Challenge states the same claims separately and has intentional proof holes. The demo should build, with a `sorry` warning only for Challenge.
+Both modules contain complete proofs of the demo. The build treats warnings as errors. Inspect the printed axiom dependencies of every advertised theorem.
 
 On Linux with bubblewrap, check the correspondence separately.
 

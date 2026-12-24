@@ -1,5 +1,7 @@
 # Publishing an algorithmic result
 
+For the Hanoi paper, follow the [release checklist](docs/HANOI_RELEASE.md) for the exact build, archive, preflight and badge commands.
+
 Give each independently citable result one numbered directory. Its README should answer three questions. What did we learn? Which claims have been checked? How can a reader reproduce those checks?
 
 Write the paper, documentation, code comments, figures, and release notes in **English**. Use **Japanese** for the text of an X (Twitter) post. Keep the draft local.
@@ -90,15 +92,19 @@ Set `p` to the project directory and run these checks from the repository root.
 
 ```sh
 p=01-Example-result
-if test -f "$p/paper/build.sh"; then sh "$p/paper/build.sh"; fi
-if test -d "$p/lean"; then
-  (cd "$p/lean" && lake build && lake env lean Audit.lean && lake build Challenge)
+if test -x "$p/verify.sh"; then
+  "$p/verify.sh"
+else
+  if test -f "$p/paper/build.sh"; then sh "$p/paper/build.sh"; fi
+  if test -d "$p/lean"; then
+    (cd "$p/lean" && lake --wfail build Solution Challenge && lake env lean Audit.lean)
+  fi
 fi
 git status --short --untracked-files=all
 ```
 
 - [ ] Replace `Draft`, `TODO`, and `Template.reverse_length` in the project. Check references, inspect the PDF, and reproduce the stated results.
-- [ ] Confirm contributor approval, distribution rights, and the target venue's anonymity and preprint policies. Choose a repository license. For Palomar, complete the [additional checks](docs/PALOMAR.md).
+- [ ] Confirm contributor approval, distribution rights, and the target venue's anonymity and preprint policies. Check compatibility with the [repository license](LICENSE). For Palomar, complete the [additional checks](docs/PALOMAR.md).
 - [ ] Review the files and history to be published. Check that no private material is included and that all required inputs and lockfiles are present.
 
 ```sh
@@ -164,7 +170,7 @@ Follow the [registration guide and example form](docs/PALOMAR.md). Select the sa
 ## 6. Update the index and announce the result
 
 1. Add the release date, [permanent GitHub link](https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files), Hexagon version, and Palomar ID and version to the project README as available.
-2. Update the root index. For the first result, use the commented example below the empty-state message. Verify the links and publish these documentation changes in a separate commit.
+2. Update the root index. Use the [first project](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/) as a worked example of how to separate the paper, the executable checks, and the verified statements. Verify the links and publish these documentation changes in a separate commit.
 3. Draft the X post in Japanese under `.drafts/`, for example in `.drafts/twitter.md`. Lead with the result and the previous bound. Use a small example to explain the bottleneck and the idea that addresses it. State exactly what was checked, then link the paper, verification record, and project. Split a long explanation into a thread.
 
 For a revision, explain what changed and which claims it affects. Repeat the relevant checks at the new SHA. Retain previous links and track the paper and proof versions separately. If a claim needs correction, link the correction from the original announcement where possible.

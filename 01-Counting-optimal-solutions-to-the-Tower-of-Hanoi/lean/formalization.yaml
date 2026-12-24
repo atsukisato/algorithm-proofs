@@ -1,0 +1,87 @@
+version: "v0.4"
+project:
+  name: "Counting optimal solutions to the Tower of Hanoi"
+  description: >-
+    For every fixed number of pegs from four onward, the logarithm
+    of the number of shortest Tower of Hanoi solutions has the same
+    lower and upper limits after stage normalization. The proof
+    characterizes both constants using four-peg counts and bounds
+    each within an interval of width one millionth.
+  authors: ["Atsuki Sato"]
+  license: "MIT"
+  responsible_maintainers: ["Atsuki Sato"]
+classification:
+  arxiv: ["math.CO", "cs.DM"]
+  msc2020: ["05A16", "68R05"]
+sources:
+  - title: "Counting optimal solutions to the Tower of Hanoi"
+    authors: ["Atsuki Sato"]
+    type: "paper"
+    license: "MIT"
+    location: "01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/paper/main.tex"
+    relationship: "formalizes"
+    note: "The accompanying manuscript presents the counting result. Lean proves Theorem 1 on the stage scale."
+  - title: "Frame–Stewart optimality for the multi-peg Tower of Hanoi"
+    authors: ["agolkjaoi"]
+    type: "other"
+    id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000099&version=1"
+    relationship: "background"
+    note: "The proof uses Hanoi.frame_stewart_exact and Hanoi.grosu_exact for minimum lengths and optimal plan costs."
+  - title: "Simple explicit formulas for the Frame–Stewart numbers"
+    authors: ["Sandi Klavžar", "Uroš Milutinović"]
+    type: "paper"
+    id: "https://doi.org/10.1007/PL00012582"
+    relationship: "background"
+    note: "The manuscript uses the explicit formula in Theorem 2.5 and recovers the domain theorem in Theorem 2.7."
+related_formalizations:
+  - id: "https://github.com/agolkjaoi/frame-stewart-lean/tree/941154e5b43051f800da2db9b5345c36c0b02c5d"
+    relationship: "builds-on"
+    note: "Includes the 53 unmodified proof modules by agolkjaoi in vendor/frame-stewart under their original MIT license. Imports HanoiAllExact directly."
+  - id: "https://github.com/skyho0526/cyclic-colors-hanoi/tree/ae23e8408a63341be2845c78d8ec86adad3beb72"
+    relationship: "other"
+    note: "Reference for organizing the statements and proofs. The puzzle has different move rules."
+status:
+  scope: >-
+    Hanoi.main_theorem proves the two limit identities on the stage
+    scale without hypotheses. Both path decompositions and the finite
+    initial counts are proved in Lean. The same theorem gives the bounds
+    0.948107 < A ≤ 0.948108 and 2.301503 < C ≤ 2.301504.
+    The counts below cover the solution and its dependencies. The
+    separate Challenge specification has one theorem placeholder.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI GPT-6"]
+      framework: "Codex"
+      tool_setup: "Lean 4.36.0, Lake, leanexport, leanchecker and con-ron."
+      cost:
+        wall_time: "Not tracked separately"
+        spend_usd: "not tracked"
+        hardware: "Local macOS machine for compilation and checks"
+      prompting_notes: "Use the supplied manuscript and the two referenced Hanoi formalizations."
+  spend_usd: "not tracked"
+  notes: >-
+    The author supplied the statement and the initial manuscript. Codex
+    drafted most of the paper and assisted with the proof and verification.
+fidelity:
+  divergences: >-
+    The source and destination are pegs 0 and 1. Lean uses the integer
+    part of the logarithm and strict rational comparisons. Section 5 of
+    the paper converts the stage scale to the continuous normalization.
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    CheckMain expands the limit predicates and checks the permitted
+    axioms. CheckStatements compares the standalone specification with
+    the solution and replays the solution with Lean and con-ron.
+    The author has checked and understood parts of the argument.
+    No independent human review is claimed.
+alignment:
+  namespace: "Hanoi"
+  statements:
+    - source: "Theorem 1, universal constants on the stage scale and both decimal intervals"
+      lean: "Hanoi.main_theorem"
