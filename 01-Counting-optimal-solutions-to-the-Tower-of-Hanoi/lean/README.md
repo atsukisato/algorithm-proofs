@@ -5,7 +5,7 @@
 [Hanoi.main_theorem](Hanoi/Main.lean) identifies the same lower and upper limits for every fixed $p\ge4$ on the stage scale, with
 
 $$
-0.948107<A\le0.948108,\qquad 2.301503<C\le2.301504.
+0.948107\lt A\le0.948108,\qquad 2.301503\lt C\le2.301504.
 $$
 
 [Model.lean](Hanoi/Model.lean) counts legal move sequences from peg 0 to peg 1 at the least feasible length. [FrameStewartBridge.lean](Hanoi/FrameStewartBridge.lean) derives the lengths from the bundled [Frame–Stewart proof](vendor/frame-stewart/).
