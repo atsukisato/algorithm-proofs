@@ -4,8 +4,8 @@ Atsuki Sato · [Paper](paper/main.pdf) · [Source](paper/main.tex) · [Lean](lea
 
 <!-- hanoi-badges -->
 [![Lean 4.36.0 verified](https://img.shields.io/badge/Lean_4.36.0-verified-218739)](lean/README.md)
-[![Palomar unregistered](https://img.shields.io/badge/Palomar-unregistered-lightgrey)](../docs/HANOI_RELEASE.md#palomar)
-[![Hexagon unpublished](https://img.shields.io/badge/Hexagon-unpublished-lightgrey)](../docs/HANOI_RELEASE.md#hexagon)
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-25-000139.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-25-000139&version=1)
+[![Hexagon 2612.07907v1](https://img.shields.io/badge/Hexagon-2612.07907v1-285ea8)](https://hexagonmath.org/2612.07907v1)
 <!-- /hanoi-badges -->
 
 Consider the Tower of Hanoi with $n$ disks and $p$ pegs, where the task is to move the whole tower from one given peg to another. [agolkjaoi (2026)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000099&version=1) proved that the Frame–Stewart strategy attains the minimum number of moves for every $p\ge3$. Here we count the move sequences that attain this minimum, treating the pegs as distinguishable, and write $P_p(n)$ for their number.

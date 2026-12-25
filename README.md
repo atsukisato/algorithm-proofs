@@ -8,8 +8,8 @@ Research notes, proofs and reproducible checks for algorithms and data structure
 
 <!-- hanoi-badges -->
 [![Lean 4.36.0 verified](https://img.shields.io/badge/Lean_4.36.0-verified-218739)](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/README.md)
-[![Palomar unregistered](https://img.shields.io/badge/Palomar-unregistered-lightgrey)](docs/HANOI_RELEASE.md#palomar)
-[![Hexagon unpublished](https://img.shields.io/badge/Hexagon-unpublished-lightgrey)](docs/HANOI_RELEASE.md#hexagon)
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-25-000139.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-25-000139&version=1)
+[![Hexagon 2612.07907v1](https://img.shields.io/badge/Hexagon-2612.07907v1-285ea8)](https://hexagonmath.org/2612.07907v1)
 <!-- /hanoi-badges -->
 
 25 December 2026 · [Paper](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/paper/main.pdf) · [Lean theorem](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/Hanoi/Main.lean) · [Reproduce the checks](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/#reproduction)
