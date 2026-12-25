@@ -8,31 +8,41 @@ Atsuki Sato · [Paper](paper/main.pdf) · [Source](paper/main.tex) · [Lean](lea
 [![Hexagon unpublished](https://img.shields.io/badge/Hexagon-unpublished-lightgrey)](../docs/HANOI_RELEASE.md#hexagon)
 <!-- /hanoi-badges -->
 
-Fix distinct source and destination pegs among $p$ labeled pegs. Write $P_p(n)$ for the number of shortest move sequences that transfer a tower of $n$ disks between them.
+Consider the Tower of Hanoi with $n$ disks and $p$ pegs, where the task is to move the whole tower from one given peg to another. [agolkjaoi (2026)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000099&version=1) proved that the Frame–Stewart strategy attains the minimum number of moves for every $p\ge3$. Here we count the move sequences that attain this minimum, treating the pegs as distinguishable, and write $P_p(n)$ for their number.
 
-With four pegs and ten disks, moving the six smallest disks aside, transferring the four largest and then restoring the small tower gives 648 shortest sequences. Allowing the two groups to interleave their moves gives 2,178. The proof counts all such sequences.
+For $p=3$ there is only one such sequence, but for every $p\ge4$ the number grows explosively with $n$. We determine the order of its logarithm. For each fixed $p\ge4$,
+
+```math
+\log_2 P_p(n)=\Theta_p\!\left(n^{(p-4)/(p-2)}\,2^{((p-2)!\,n)^{1/(p-2)}}\right).
+```
+
+The constant factor does not converge. After dividing by an explicit function $f_p(n)$ of this order, the ratio keeps oscillating as $n$ grows, and the range of this oscillation, from its liminf to its limsup, is the same for every $p\ge4$.
 
 ## Theorem 1. Universal constants
 
-For each fixed $p\ge4$, put
+For $p\ge4$ and $n\ge1$, put
 
-$$
+```math
 x=((p-2)!\,n)^{1/(p-2)},\qquad
-f_p(n)=\frac{x^{p-4}2^{x-(p-3)/2}}{(p-4)!}.
-$$
+f_p(n)=\frac{x^{p-4}2^{\,x-(p-3)/2}}{(p-4)!}.
+```
 
-There exist constants $A,C$, independent of $p$, such that
+There exist constants $A,C$ such that for every fixed $p\ge4$,
 
-$$
+```math
+\boxed{\displaystyle
 \liminf_{n\to\infty}\frac{\log_2 P_p(n)}{f_p(n)}=A,\qquad
-\limsup_{n\to\infty}\frac{\log_2 P_p(n)}{f_p(n)}=C,
-$$
+\limsup_{n\to\infty}\frac{\log_2 P_p(n)}{f_p(n)}=C.}
+```
 
-and
+The same constants satisfy
 
-$$
-0.948107<A\le0.948108,\qquad 2.301503<C\le2.301504.
-$$
+```math
+\boxed{\begin{aligned}
+0.948107&<A\le0.948108,\\
+2.301503&<C\le2.301504.
+\end{aligned}}
+```
 
 ## Proof and verification
 
