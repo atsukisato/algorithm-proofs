@@ -39,13 +39,18 @@
 \end{center}
 
 \begin{abstract}
-How many shortest move sequences transfer a tower of $n$ disks between
-two fixed pegs? For each fixed number of pegs $p\ge4$, we give a
-normalization under which the logarithm of this count has distinct
-lower and upper limits independent of $p$. We derive an exact recurrence
-for four pegs, use it to locate each limit in an interval of width
-$10^{-6}$, and prove that both limits persist as the number of pegs
-increases.
+For every number of pegs $p\ge3$, the Frame–Stewart strategy is known to
+transfer a tower of $n$ disks between two fixed pegs in the minimum
+number of moves. We count the move sequences that attain this minimum.
+For $p=3$ there is only one. For each fixed $p\ge4$, we show that the
+binary logarithm of their number has order
+$n^{(p-4)/(p-2)}\,2^{((p-2)!\,n)^{1/(p-2)}}$. Divided by an explicit
+function of this order, the logarithm does not converge. Its lower and
+upper limits are constants $A$ and $C$ that do not depend on $p$, with
+$0.948107 < A \le 0.948108$ and $2.301503 < C \le 2.301504$. The proof
+combines an exact recurrence for four pegs with a bound on how the moves
+of different groups of disks interleave for more pegs. The numerical
+bounds and a discretized form of the limits are verified in Lean.
 \end{abstract}
 
 \noindent
@@ -76,6 +81,12 @@ The same constants satisfy
  \end{aligned}}
 \]
 \end{theorem}
+
+In particular, since $0<A<C<\infty$, for each fixed $p\ge4$
+\[
+ \lgp P_p(n)=\Theta_p\!\left(n^{(p-4)/(p-2)}\,2^{((p-2)!\,n)^{1/(p-2)}}\right),
+\]
+and $\lgp P_p(n)/f_p(n)$ has no limit as $n\to\infty$.
 
 Frame and Stewart~\cite{frame,stewart} proposed recursive strategies
 for transferring a tower. Bousch~\cite{bousch} proved optimality for

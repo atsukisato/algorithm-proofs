@@ -15,7 +15,7 @@ class WorksheetTests(unittest.TestCase):
         notes = release.hexagon_notes(source, "a" * 40)
         self.assertIn("Counting optimal solutions to the Tower of Hanoi", notes)
         self.assertIn("Atsuki Sato", notes)
-        self.assertIn(r"two fixed pegs? For each fixed number of pegs $p\ge4$", notes)
+        self.assertIn(r"there is only one. For each fixed $p\ge4$, we show", notes)
         self.assertIn("/tree/" + "a" * 40 + "/" + release.PROJECT, notes)
         self.assertEqual(notes.count("- [ ]"), 3)
         self.assertNotIn("- [x]", notes)
