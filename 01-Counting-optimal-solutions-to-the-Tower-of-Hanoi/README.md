@@ -39,8 +39,7 @@ The same constants satisfy
 
 ```math
 \boxed{\begin{aligned}
-0.948107&<A\le0.948108,\\
-2.301503&<C\le2.301504.
+0.948107&\lt A\le0.948108,\\ 2.301503&\lt C\le2.301504.
 \end{aligned}}
 ```
 
