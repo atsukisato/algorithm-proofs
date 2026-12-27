@@ -1,0 +1,100 @@
+version: "v0.4"
+project:
+  name: "Approximate membership with bounded deletions"
+  description: >-
+    A filter holds at most n keys, allows D deletions in total and has
+    false-positive probability at most ε. Write L = log₂(1/ε). As n
+    grows, ε tends to zero and the universe grows faster than n/ε,
+    the optimal space is nL + o(n) bits exactly when D = o(n/L).
+    For D = ω(n/L) the excess is n log₂ e + o(n) bits. At the critical
+    scale D = Θ(n/L), we bound the linear excess on both sides.
+  authors: ["Atsuki Sato"]
+  license: "MIT"
+  responsible_maintainers: ["Atsuki Sato"]
+classification:
+  arxiv: ["cs.DS"]
+  msc2020: ["68P05", "68W20"]
+sources:
+  - title: "Approximate membership with bounded deletions"
+    authors: ["Atsuki Sato"]
+    type: "paper"
+    license: "MIT"
+    location: "02-Approximate-membership-with-bounded-deletions/paper/main.tex"
+    relationship: "formalizes"
+    note: "Lean proves both inequalities of Theorem 1 and their asymptotic consequences."
+  - title: "Exact and approximate membership testers"
+    authors: ["L. Carter", "R. Floyd", "J. Gill", "G. Markowsky", "M. Wegman"]
+    type: "paper"
+    id: "https://doi.org/10.1145/800133.804332"
+    relationship: "background"
+    note: "The classical counting lower bound and fingerprinting upper bound give the baseline for comparison."
+  - title: "Space lower bounds for dynamic filters and value-dynamic retrieval"
+    authors: ["W. Kuszmaul", "S. Walzer"]
+    type: "paper"
+    id: "https://doi.org/10.1145/3618260.3649649"
+    relationship: "background"
+    note: "Theorem 5.1 gives the insertion-only bound under the additional restriction L ≤ n."
+  - title: "Fingerprint filters are optimal"
+    authors: ["W. Kuszmaul", "J. Liang", "R. Zhou"]
+    type: "paper"
+    id: "https://arxiv.org/abs/2510.18129"
+    relationship: "background"
+    note: "Theorem 1.1 gives the optimal fingerprinting cost for a superlinear number of updates."
+  - title: "Beyond the static barrier for ordinary dynamic approximate membership"
+    authors: ["Q. Chen", "Z. Shen", "Z. Yu"]
+    type: "paper"
+    id: "https://arxiv.org/abs/2608.22413"
+    relationship: "background"
+    note: "This paper studies the related regime of fixed positive error probability."
+related_formalizations: []
+status:
+  scope: >-
+    AMQ.main_theorem bounds the excess in bits per key for every sequence
+    of nonnegative integer deletion budgets. AMQ.main_cases gives the
+    threshold equivalence, the linear order at the critical scale and
+    the limiting coefficient above that scale. Lean derives the bounds
+    from the machine model. The exact critical coefficient remains open.
+    The counts below cover the solution and its dependencies. The separate
+    Challenge specification has two theorem placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI GPT-6"]
+      framework: "Codex"
+      tool_setup: "Lean 4.36.0, Lake, mathlib v4.36.0 leanchecker and con-ron."
+      cost:
+        wall_time: "Not tracked separately"
+        spend_usd: "not tracked"
+        hardware: "Local macOS machine for compilation and checks"
+      prompting_notes: "Determine how total deletion budgets affect optimal space, then prove the selected theorem in Lean."
+  spend_usd: "not tracked"
+  notes: >-
+    Atsuki Sato selected the problem and the scope of the main theorem.
+    OpenAI Codex developed the proof, drafted the manuscript, wrote the
+    Lean formalization and ran the build checks.
+fidelity:
+  divergences: >-
+    Lean expresses the limits along an arbitrary filter and the error
+    terms as eventual bounds for every positive tolerance. For the lower
+    bound, branches at the same depth share a list of candidate deletion
+    blocks. The formal proof selects a block and a prefix length by
+    averaging and then applies induction on the remaining stages.
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    CheckMain instantiates the bounds on sequences and checks the axiom
+    dependencies of both declarations. The solution and its full import
+    closure passed local replay with leanchecker --fresh AMQ.
+    The exported solution matched both independent statements and passed
+    Lean and con-ron replay. No independent human review is claimed.
+alignment:
+  namespace: "AMQ"
+  statements:
+    - source: "Theorem 1, lower and upper bounds on excess bits per key"
+      lean: "AMQ.main_theorem"
+    - source: "Theorem 1, three budget regimes and the threshold equivalence in the abstract"
+      lean: "AMQ.main_cases"

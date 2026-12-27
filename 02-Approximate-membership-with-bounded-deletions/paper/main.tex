@@ -1,0 +1,684 @@
+% Compile with pdfLaTeX. The bibliography is embedded.
+\documentclass[a4paper,11pt]{article}
+% Keep repeated builds with the same pdfTeX installation byte-identical.
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,microtype,booktabs,mathtools}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,footskip=13mm]{geometry}
+\usepackage[table]{xcolor}
+\definecolor{ink}{RGB}{21,59,89}
+\usepackage[unicode,colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Approximate membership with bounded deletions},pdfauthor={Atsuki Sato}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Approximate membership with bounded deletions}
+\fancyhead[R]{\small\sffamily\color{ink}\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.5pt}
+\newtheoremstyle{result}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{ink}}{.}{0.6em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\II}{\mathrm I}
+\newcommand{\KL}{D_{\rm KL}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\U}{\mathcal U}
+\newcommand{\A}{\mathcal A}
+\newcommand{\uf}[2]{\mathsf U_{#1}(#2)}
+\newcommand{\fl}[2]{(#1)_{\underline{#2}}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\given}{\,\middle|\,}
+\newtheorem{lemma}{Lemma}
+\newcommand{\step}[1]{\par\smallskip\noindent{\sffamily\bfseries #1}\quad}
+\newcommand{\bits}{\log_2}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{ink}Approximate membership with bounded deletions\par}
+  \vspace{0.5em}{\large Atsuki Sato\par}
+\end{center}
+\begin{abstract}
+How many deletions force a filter to use a linear number of extra bits?
+We study approximate membership filters that start empty, hold at most
+$n$ keys at a time, and allow up to $D$ deletions in total, including
+repeated deletions after reinsertion. After any legal update sequence
+independent of the filter's randomness, the filter always accepts present
+keys and accepts each absent key, even a previously deleted one, with
+probability at most $\eps$. For $0<\eps=o(1)$ and universe size
+$u=\omega(n/\eps)$, let $L=\bits(1/\eps)$. We show that the optimal
+space is $nL+o(n)$ bits if and only if $D=o(n/L)$. Already
+$D=\omega(n/L)$ forces the full $n\bits e$ linear term of fingerprinting.
+At the critical scale $D=\Theta(n/L)$, we give explicit upper and lower
+bounds. For the lower bound, we resample old keys while preserving
+future update sequences. For the upper bound, we compress their
+fingerprints once and record subsequent deletions by rank within the
+resulting cover.
+\end{abstract}
+
+\step{Problem setting.}
+The filter maintains an initially empty set $S$ in a universe of size $u$.
+An update sequence is \emph{legal} if it inserts only absent keys,
+deletes only present keys, keeps $|S|\le n$ at all times, and contains
+at most $D$ deletions in total. Keys may be reinserted, and each
+deletion of the same key counts separately toward $D$.
+
+After any legal update sequence fixed independently of the filter's
+randomness, a membership query must accept every present key with
+probability one and each absent key with probability at most $\eps$,
+even if it was previously deleted. Queries are read-only. We allow
+unrestricted computation and a free read-only random tape.
+Each operation sees only its input, the current state and the tape
+chosen at initialization. Let $m^*(n,u,\eps,D)$ be the minimum
+worst-case number of persistent bits.
+
+\begin{theorem}[Deletion budget]\label{thm:main}
+Let $n\to\infty$, $0<\eps=o(1)$, and $u=\omega(n/\eps)$. For any
+integer deletion budget $D=D(n)\ge0$, write $L=\bits(1/\eps)$ and
+$c=DL/n$. Then the optimal space $m^*=m^*(n,u,\eps,D)$ satisfies
+\[
+ \boxed{\displaystyle (1-2^{-c})\bits e-o(1)
+ \ \le\ \frac{m^*-nL}{n}\ \le\ \min\{c,\bits e\}+o(1).}
+\]
+In particular,
+\[
+ m^*=nL+
+ \begin{cases}
+ o(n) & D=o(n/L),\\
+ \Theta(n) & D=\Theta(n/L),\\
+ n\bits e+o(n) & D=\omega(n/L).
+ \end{cases}
+\]
+\end{theorem}
+
+\begin{table}[!ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{\dimexpr.31\linewidth-2\tabcolsep\relax}
+                >{\centering\arraybackslash}p{\dimexpr.23\linewidth-2\tabcolsep\relax}
+                >{\centering\arraybackslash}p{\dimexpr.46\linewidth-2\tabcolsep\relax}}
+\toprule
+Deletion budget $D$ & Previous bounds & This work\\
+\midrule
+$D=0$ & $0^{*}$ & \boldmath$0$\\
+$1\le D,\ D=o(n/L)$ & $[0,\bits e]$ & \boldmath$0$\\
+$D=\Theta(n/L)$ & $[0,\bits e]$ &
+  \boldmath$[(1-2^{-c})\bits e,\min\{c,\bits e\}]$\\
+$D=\omega(n/L),\ D=O(n)$ & $[0,\bits e]$ & \boldmath$\bits e$\\
+$D=\omega(n)$ & $\bits e$ & $\bits e$\\
+\bottomrule
+\end{tabular}
+\caption{Bounds on $(m^*-nL)/n$ up to $o(1)$, where $c=DL/n$.
+A single value indicates matching bounds. The entry $0^{*}$ denotes
+the previous insertion-only result under $L\le n$. Our result for
+$D=0$ removes this restriction.}
+\label{tab:comparison}
+\end{table}
+
+\section{Comparison and proof strategy}\label{sec:context}
+Carter, Floyd, Gill, Markowsky and Wegman~\cite{carter} introduced
+the classical counting bound and fingerprinting technique. In our
+normalization, counting gives the lower bound $0$, and storing a multiset
+of fingerprints gives the upper bound $\bits e$. Kuszmaul and
+Walzer~\cite[Theorem~5.1]{kw} obtained $nL+o(n)$ bits for insertion
+alone under $L\le n$. Their dynamic lower bound uses repeated rounds of
+deletions. Kuszmaul, Liang and Zhou~\cite[Theorem~1.1]{klz} proved
+optimality of fingerprinting for filters supporting a superlinear number
+of updates. A history with $D$ deletions has at most $n+2D$ updates.
+Conversely a budget $D=\omega(n)$ allows all legal histories of length
+$D$, so their theorem gives the last row. Chen, Shen and Yu~\cite{csy}
+study a fixed positive error probability, whereas here $\eps$ vanishes.
+
+The previous bounds in Table~\ref{tab:comparison} follow directly from
+these results in the indicated ranges. At the critical scale our upper
+bound improves the fingerprint guarantee when $c<\bits e$.
+Our lower bound is positive throughout
+that scale. The theorem also gives the equivalence in the abstract for
+oscillating budgets, since a subsequence with $c$ bounded below by a
+positive constant rules out $m^*=nL+o(n)$.
+
+\step{Proof strategy.}
+We use natural logarithms in the proof. Write
+\[
+ \ell=\ln(1/\eps),\qquad b_n=D\ell/n,\qquad
+ R=m\ln 2/n-\ell .
+\]
+In these units the target interval for $R$ at the optimum is
+$[1-e^{-b_n},\min\{b_n,1\}]$ up to $o(1)$.
+For the upper bound we give two encodings. For the lower bound we
+first work with a fixed number of stages. Each stage replaces a block
+of old keys with fresh keys. A second, virtual set of old keys is used
+only to measure information. When the deletion budget grows, we can
+take arbitrarily many stages after taking the limit in $n$. A bounded
+budget requires an additional argument that exploits the integrality
+of the number of discarded keys.
+
+\section{Two encodings}\label{sec:upper}
+Hash keys independently and uniformly into $r_0=\lceil n/\eps\rceil$
+locations and store the multiset of hashes. Deleting one copy preserves
+all other multiplicities. A nonmember collides with probability at most
+$n/r_0$. Padding with a blank symbol gives $\binom{r_0+n}{n}$ states.
+From the binomial theorem,
+\begin{equation}\label{eq:binom}
+ \ln\binom Nk\le kx+Ne^{-x}\qquad (0\le k\le N,\ x\in\mathbb R).
+\end{equation}
+Take $x=\ell$ to obtain $n\ell+n+o(n)$ nats, uniformly in $D$.
+In the remainder of this section assume $D\ell\le n$.
+
+\step{A static cover.}
+For $0\le j\le r\le M$, there exists a family of at most
+\begin{equation}\label{eq:cover}
+ \frac{\binom Mj}{\binom rj}\left(1+\ln\binom rj\right)+1
+\end{equation}
+$r$-sets covering all $j$-subsets of $[M]$ by inclusion.
+Indeed, let $v_0=\binom Mj/\binom rj$. A uniformly random $r$-set
+covers a $1/v_0$ fraction in expectation of any remaining family.
+Greedily taking $\lceil v_0\ln\binom rj\rceil$ such sets leaves at most
+$v_0$ uncovered $j$-sets, each covered by one more set.
+Fix one such family and the first containing set for each input.
+
+\step{One compression.}
+Put
+\[
+ K=\min\{n,\lfloor\ell\rfloor\},\quad
+ M=\lceil nK/\eps\rceil,\quad r=n(K-1),\quad
+ t=\left\lfloor\frac{n\ell}{\ell+2\ln K}\right\rfloor .
+\]
+Eventually $K\ge4$. Hash into $[M]$ and store the exact multiset
+until the size first reaches $t$. At that moment cover its support $A$
+of size $j$ by the chosen $r$-set $P$. Store the
+index of $P$, with $t-j$ excess copies encoded by their ranks within
+$P$. Keep later insertions in a separate multiset $Y$. On a deletion,
+remove one matching copy from $Y$ first, then from the excess copies,
+then from the base $P$, recording a removed base entry by its rank.
+
+The represented multiset always equals the multiset of current hashes
+plus one fixed copy of each element of $P\setminus A$. This holds at
+conversion and is preserved by addition and by removing one copy of a
+present hash. Thus a nonmember is accepted only through a collision
+with a current key or a hash in $P\setminus A$. A key present at conversion has
+its hash in $A$, so that hash cannot lie in $P\setminus A$. For every
+other key, its hash is independent of the hashes at conversion because
+the history fixes the conversion time and the live set. Its probability
+of hitting $P\setminus A$ is at most $r/M$. Before conversion the
+collision bound suffices. At every time the error is at most
+$(n+r)/M\le\eps$.
+
+\step{Space.}
+The initial multiset uses at most $\ln\binom{M+t}t\le n\ell+o(n)$
+by~\eqref{eq:binom} with $x=\ell+2\ln K$.
+The logarithm of the ratio in~\eqref{eq:cover} is at most
+$j\ln(M/(r-n))\le j\ell+O(n/K)$. The rest of the cover index costs
+$O(\ln n)$ since $r\le n^2$. Use~\eqref{eq:binom} on the three remaining
+multisets as follows, with $s_0=n-t+D$.
+\[
+\begin{array}{lcl}
+ \ln\binom{r+t-j}{t-j} &\le& (t-j)\ell+(r+n)\eps,\\
+ \ln\binom{r+D}D &\le& 2D\ln K+(r+D)/K^2,\\
+ \ln\binom{M+s_0}{s_0} &\le& s_0(\ell+2\ln K)+(M+s_0)\eps/K^2 .
+\end{array}
+\]
+Here $s_0$ bounds the number of insertions since conversion. All terms
+apart from the multiples of $\ell$ are $o(n)$ because $K\eps=o(1)$ and
+$s_0/n\le (2\ln K+1)/\ell+1/n$. The phase and counts cost $O(\ln n)$
+bits and determine the field lengths. Rounding the constant number of
+lengths up to bits adds $O(1)$. The total is $(n+D)\ell+o(n)$ nats.
+This construction also covers $D=0$ for arbitrarily large $L$.
+
+
+\section{A transfer between stages}\label{sec:transfer}
+Fix any feasible $m$-bit filter. For fixed inputs and finite state space
+we may regard the tape $T$ as a distribution over deterministic machines.
+Indeed, the initial state and the tables of transitions and query answers
+take only finitely many joint values. Zero-probability machines can be
+discarded. All random experiments below are finite.
+
+Take an arbitrary fixed positive integer $k$ and a block size
+$1\le d=o(n)$ with $kd\le D$. Put $s=d\ell/n$. We use the transfer
+for bounded $s$, and also for $k=1$ with arbitrary $s$. We may assume
+$R\le2$, since otherwise the desired lower bound already holds.
+All $o(1)$ terms in this section are for fixed $k$.
+
+\step{Experiment.}
+Set
+\[
+ \tau=\ln(n/d),\qquad B=\lceil\tau^4\rceil,\qquad
+ K_0=\min\{\tau,\sqrt{\eps u/n}\},\qquad v=\lfloor K_0 n/\eps\rfloor .
+\]
+We work in a fixed subuniverse of $v$ keys. Both $\tau$ and $K_0$ tend to infinity. For any state $F$ let $\A(F)$ be its accepted set in this subuniverse for the tape in use, and $a_F=|\A(F)|/(\eps v)$. An actual state reached by a legal, tape-independent history satisfies
+\begin{equation}\label{eq:acc}
+ \E a_F\le 1+n/(\eps v)=1+o(1).
+\end{equation}
+For a finite set $S$, write $\uf{q}{S}$ for the uniform law of ordered lists of $q$ distinct elements of $S$. Use $\fl{N}{q}$ for the falling factorial.
+
+Initially take a uniform $n$-set $S$ and a disjoint uniform ordered list $Z=(Z_1,\ldots,Z_k)$ of $kd$ keys, in blocks of size $d$, independently of $T$. Insert $S$ in fixed universe order. For each $i=0,\ldots,k$ define a tree of possible continuations. At stage $k$ it is empty. At stage $i<k$ it starts with one edge, deleting an ordered block $W$ of $d$ old keys and inserting $Z_{i+1}$. At its endpoint attach $B$ copies of the stage $i+1$ tree. Siblings start from the same state. At depth $j$ the same block $Z_j$ is inserted in every branch. The deletion labels are globally distinct over the entire tree, listed in a fixed traversal order. At stage zero draw all deletion labels uniformly without replacement from $S$. Every individual path is a legal history. The number $l_i$ of labels is given by
+\[
+ l_k=0,\qquad l_i=d+B l_{i+1},\qquad
+ l_i=O_k(d\tau^{4k}),\qquad l_i^2/n=o(d\tau^{-A})
+\]
+for every fixed $A>0$, since $d/n=e^{-\tau}$. The last estimate does not require $d^2/n=o(1)$.
+
+To pass from one stage to the next we will draw a new old set after
+conditioning on part of the original sample. A uniformly sampled path
+retains its legal marginal law up to a small loss of mass.
+The resampled set need only obey the following acceptance constraints.
+
+At stage $i$ we have a state $F$, a set $S$ of $N=n-r$ old labels, the complete list $Z$, the tape $T$, and the remaining tree with labels $Q$ of length $l_i$. Set $C=(T,Z,r,F)$. We maintain the following assertions. Expectations, including conditional
+entropies and relative entropies, refer to the current stage law.
+Write $\mu\le c\nu$ for pointwise domination of measures.
+
+\begin{enumerate}
+\item We have $0\le r\le i d\sqrt{\tau}$ and $\E r=O_k(d)$.
+The set $S$ is disjoint from $Z$, and $Q$ consists of distinct labels in $S$.
+At the current state and every descendant the filter accepts both the
+labels of $S$ still present along the path and all $Z$-labels inserted
+so far. Only these tests matter for the virtual set $S$.
+\item The marginal law of $(F,T,Z,Q)$ is dominated by $1+o(1)$ times its law at stage $i$ along a uniformly chosen path of the initial experiment, including the entire subtree at that position. We impose $a_F\le\tau$. In particular, $\E a_F\le 1+o(1)$.
+\item If $X$ is a fresh uniform ordering of $S$, for each possible $r$ the joint subprobability law of $(T,X,Z)$ on the event that the removal count is $r$ is dominated by $e^{o(n)}$ times the independent tape law times the uniform law of $N+kd$ distinct ordered keys. The exponent is uniform over $r$.
+\item The deletion labels satisfy the following conditional divergence bound.
+\begin{equation}\label{eq:kl}
+ h=\E\KL\bigl(\mathcal L(Q\mid S,C)\,\Vert\,\uf{l_i}{S}\bigr)
+   =O_k(d\tau^{-2}).
+\end{equation}
+\end{enumerate}
+The constants may also depend on a fixed truncation parameter $\kappa\in(0,1/2)$ introduced below. Initially condition on $a_F\le\tau$, an event of probability $1-o(1)$ by \eqref{eq:acc}. All assertions then hold, with $h=0$.
+
+\step{The entropy available at a stage}
+
+By the third assertion, using $\HH(r)=O(\ln n)$ and $\ln\fl{v}{N+kd}=(N+kd)\ln v-o(n)$ uniformly,
+\[
+ \HH(X,Z\mid T,r)\ge \E[N+kd]\ln v-o(n).
+\]
+Indeed conditioning the subprobability law on $r$ costs at most $\ln(1/\Prb(r))$ more in relative entropy, averaged over $r$, and dropping the divergence of the tape marginal can only weaken the estimate. Since the first $id$ inserted labels are accepted,
+\[
+ \HH(Z\mid F,T,r)\le id\,\E\ln|\A(F)|+(k-i)d\ln v
+ \le id\ln(\eps v)+(k-i)d\ln v+o(n).
+\]
+Consequently
+\begin{equation}\label{eq:budget}
+ \E[N]\ln(\eps v)-\HH(X\mid C)
+ \le n R-(id-\E r)\ell+o(n)=: n\,\mathcal R_i+o(n),
+ \qquad \mathcal R_i=R-is+s\,\E r/d .
+\end{equation}
+Here we used $\HH(F\mid T,r)\le m\ln 2$. At stage zero this
+also proves $R\ge-o(1)$ without any deletions, by using an empty tree and
+no $Z$-labels, taking $\tau=\ln n$ in the definition of $v$. The left side is at least $-o(n)$ since $X$ lies in $\A(F)^N$ and $\E a_F\le1+o(1)$. More explicitly, $N\ln a_F\le N(a_F-1)$ and $\E N=n-o(n)$. Thus $\mathcal R_i\ge-o(1)$, including at $i=k$.
+
+\subsection{The information in the first block}
+
+Fix $i<k$. Write $Q=(W,U)$, where $U$ has length $l=l_i-d$ and consists of the labels of the $B$ future trees. Let $Y$ be a fresh uniform ordering of $S\setminus(W\cup U)$, with $M=N-d-l$ elements. Fix $0<\kappa<1/2$. For this section, all profiles at fixed $r$ use conditional entropies under that value of $r$. Write $P_j=(Y_1,\ldots,Y_j)$, $J=\lfloor(1-\kappa)M\rfloor$, and
+\begin{align*}
+ f_j&=\ln(\eps v)-\HH(W\mid C,U,P_j)/d,\\
+ g_j&=\ln(\eps v)-\HH(Y_{j+1}\mid C,U,W,P_j),\qquad 0\le j<M .
+\end{align*}
+Both sequences are nondecreasing. For $g_j$ this uses exchangeability of the random order after conditioning on $C,U,W$. The chain rule gives
+\[
+ d(f_{j+1}-f_j)=\II(W;Y_{j+1}\mid C,U,P_j).
+\]
+
+We first show that for $0\le j\le J$
+\begin{equation}\label{eq:compare}
+ f_j\le g_j+\xi_r,\qquad \xi_r\ge 0,\quad \E_r\xi_r=o(1),
+\end{equation}
+with one common error bound for these indices. Write $h_r$ for the conditional divergence in \eqref{eq:kl} at fixed $r$. Compare the law of $(U,W,P_j)$ given $(S,C)$ to a uniform list drawn from $S$. Its mean divergence is $h_r$ because $P_j$ was appended uniformly. Reordering coordinates and applying the chain rule shows that the sum, over $a=1,\ldots,d$, of the mean conditional divergences of $W_a$ given $S$ and
+\[
+ D_a=(C,U,P_j,W_1,\ldots,W_{a-1})
+\]
+from a uniform element of the remaining set $S\setminus(U\cup P_j\cup W_{<a})$ is at most $h_r$. Here $W_{<a}$ denotes the first $a-1$ entries. Now forget $S$ in each comparison, mixing with the actual conditional law of $S$ given $D_a$. By convexity, if $p$ is the resulting law of $W_a$ and $q$ is the corresponding mixture of uniform choices, the sum of $\E\KL(p\Vert q)$ is still at most $h_r$.
+
+The alphabet lies in $\A(F)$, of size at most $\tau^2 n$, and $\max q\le 2/(\kappa n)$ for large $n$. To compare entropies, put $b_x=\ln(1/(n q_x))$ on the support of $q$. This is bounded below by $\ln(\kappa/2)$. Its upper tail under $q$ satisfies $\Prb_q(b_x>z)\le\tau^2 e^{-z}$. Truncating above at $4\ln\tau$ and using Pinsker's inequality gives
+\[
+ \HH(p)\ge \HH(q)-\KL(p\Vert q)
+ -O_\kappa(\ln\tau)\sqrt{\KL(p\Vert q)}-O(\tau^{-2}).
+\]
+This follows by expanding $\HH(p)-\HH(q)=\sum_x(p_x-q_x)b_x-\KL(p\Vert q)$.
+
+A uniform choice defining $q$, conditional also on $W$, is a mixture of a uniform remaining $W$ label and a sample from $S\setminus(U\cup W\cup P_j)$. The latter has the law of $Y_{j+1}$ after mixing over $S$. If $a_*=d-a+1$, the former has weight $a_* /(M-j+a_*)$. By concavity and conditioning, the entropy cost of replacing this mixture by $Y_{j+1}$ is at most
+\[
+ \frac{a_*}{M-j+a_*}\ln\frac{\tau^2 n}{a_*}
+ \le O_\kappa\!\left(\frac{d}{n}\ln\frac{\tau^2 n}{d}\right)=o(1).
+\]
+Averaging the two estimates over $a$ proves \eqref{eq:compare}, with an error at most
+$h_r/d+O_\kappa(\ln\tau)\sqrt{h_r/d}+o(1)$, as required by \eqref{eq:kl}.
+
+The chain rule and the divergence identity give
+\[
+ \HH(U,W,Y\mid C)=\HH(X\mid C)-h
+\]
+after averaging over $r$. The first $l+d$ labels cost at most $(l+d)\E\ln|\A(F)|$. Consequently
+\begin{equation}\label{eq:gsum}
+ \E_r\sum_{j=0}^{M-1}g_j\le n\mathcal R_i+o(n).
+\end{equation}
+Also $\E_r f_0\ge-\E\ln a_F\ge-o(1)$. Telescoping yields
+\begin{align}
+ &\E_r\sum_{j=0}^{J-1}(M-j)(f_{j+1}-f_j)\nonumber\\
+ &\qquad=\E_r\left[\sum_{j=1}^{J-1}f_j+(M-J+1)f_J-M f_0\right]
+ \le n\mathcal R_i+o(n). \label{eq:tel}
+\end{align}
+For the inequality apply \eqref{eq:compare}, then use monotonicity of $g_j$ and \eqref{eq:gsum}. The extra endpoint term $g_J-g_0$ is $O(\ln n)$ since all alphabets are bounded by $\tau^2 n$. Finally $M=n-o(n)$ uniformly, and $\E_r[M f_0]\ge-\E[M\ln a_F]\ge-o(n)$ by $\ln x\le x-1$.
+
+\subsection{Resampling the old set}
+
+Choose $j$ uniformly from $0,\ldots,J-1$ conditionally on $r$, independently of all other variables at fixed $r$. Write
+$B_0=(C,U,j,P_j)$.
+Given $B_0$, draw a new triple $(S',W',Y')$ with the conditional law of $(S,W,Y)$, independent of the original triple. In particular the marginal $(C,U,S')$ has the original law of $(C,U,S)$. Keep the actual first block $W$ for traversing the first edge and keep $U$ for all descendants. Let $G$ be the state just after the first edge.
+
+Define $E\subseteq S'$ to consist of labels rejected at $G$ or a descendant at which they have not been deleted \emph{after} $G$. Thus a label of $S'$ coinciding with a key in $W$ is also tested at $G$. Every label of $P_j$ belongs to the original set and was excluded from every deletion block, hence is always accepted. Every $U$ label is an original label outside $W$ and is accepted until its deletion on the relevant path. In particular
+\[
+ E\subseteq W'\cup\{Y'_{j+1},\ldots,Y'_M\}.
+\]
+
+\step{The tail.}
+In the original joint law the label $Y_{j+1}$ is accepted at $G$ and at all descendants. Given $B_0$, replace the joint law of $(W,Y_{j+1})$ by its product of marginals, that is, use $(W,Y'_{j+1})$. If $q_0$ denotes the conditional probability of violating that acceptance test under the product law, data processing for relative entropy gives
+\[
+ \II(W;Y_{j+1}\mid B_0)\ \ge\ \E[-\ln(1-q_0)]\ \ge\ \E q_0 .
+\]
+This inequality can be applied separately at every fixed $r,j$. Under the product law, conditional on $B_0,W,S',W'$, the unexposed tail of $Y'$ is uniformly ordered, and the set $E$ is fixed. Thus
+\[
+ \E\left[\card{E\setminus W'}\right]\le
+ \E_r\frac{d}{J}\sum_{j=0}^{J-1}(M-j)(f_{j+1}-f_j)
+ \le \frac{d\mathcal R_i}{1-\kappa}+o(d).
+\]
+Here the summands in \eqref{eq:tel} are nonnegative by conditioning.
+Uniformly, $J/n=1-\kappa+O_k(e^{-\tau}\tau^{4k})$.
+The inductive bound $\E r=O_k(d)$ gives $\mathcal R_i=O_k(1)$ for bounded $s$.
+For unbounded $s$ the only nonterminal stage has $\mathcal R_0=R\le2$.
+Thus replacing $n/J$ by $1/(1-\kappa)$ costs $o(1)$ after division by $d$.
+
+\step{The reserved labels.}
+The tail estimate and $|W^\prime|=d$ give $\E|E|=O_k(d)$. Averaged over $(B_0,S',W)$, the divergence of the conditional law of $W'$ from a uniform list in $S'\setminus(U\cup P_j)$ is at most $h$. Indeed the original $W$ is conditionally independent of $(S',W')$ given $B_0$, and the same chain rule used in \eqref{eq:compare} applies. With the conditioning fixed, $E$ is known. For a uniform reference list, the exponential moment of the overlap with $E$ is at most
+\[
+ \left(1+(e-1)\frac{|E|}{M-j+d}\right)^d.
+\]
+This follows by expanding the product of $1+(e-1)\mathbf 1_{\{\text{hit}\}}$ over sampled positions and using sampling without replacement. The variational inequality $\E_P f\le \KL(P\Vert Q)+\ln\E_Q e^f$ now gives
+\[
+ \E|E\cap W'|\le h+O_\kappa(d/n)\,\E|E|=o(d).
+\]
+Combining the two estimates proves
+\begin{equation}\label{eq:remove}
+ \E|E|\le d\mathcal R_i/(1-\kappa)+o(d).
+\end{equation}
+
+\subsection{Passing to a uniformly chosen branch}
+
+Restrict to the event
+\[
+ |E|\le d\sqrt{\tau},\qquad a_G\le\tau .
+\]
+Its probability is $1-o(1)$ by \eqref{eq:remove}, the second invariant at stage $i$, and \eqref{eq:acc} for the next actual state. Set $S_{\rm new}=S'\setminus E$, $r_{\rm new}=r+|E|$ and take $G$ as the new state. Pick one of the $B$ future trees uniformly, independently of the variables already drawn.
+
+The cutoff gives $r_{\rm new}\le(i+1)d\sqrt\tau$. In the restricted law,
+$\E r_{\rm new}\le(1+o(1))(\E r+\E|E|)=O_k(d)$, where expectations
+on the right are taken before restriction.
+The acceptance assertion holds by construction, since the transition labels and states themselves have been left unchanged. Marginal domination for the state and its continuation follows by projection of the old law, conditioning at cost $1+o(1)$, and uniform branch choice. In particular this step never needs a false-positive guarantee on a virtual set.
+
+For the third invariant, the posterior resampling preserved the old marginal of $(T,Z,S')$. Conditional on a fixed old size, deleting $q$ arbitrarily chosen positions from a uniform ordered set and reshuffling the rest costs a density factor at most $\binom{N}{q}$ relative to a uniform ordered set of the new size. This follows by summing over all possible sets of removed positions in a fresh uniform order. For $q\le d\sqrt{\tau}=o(n)$ the factor is $\exp(o(n))$. Summing over old sizes and conditioning on our restriction preserve the claimed bound.
+
+\step{Divergence of the selected tree}
+
+It remains to show why the label divergence \eqref{eq:kl} stays small even though $E$ was chosen using all future labels. In the following argument, a divergence for a conditional law is averaged over its conditioning variables.
+
+Before the restriction, $U$ given $S',C,j$ has divergence at most $h$ from $\uf{l}{S'}$. Adding $W$ to this conditioning increases it by at most
+\begin{align*}
+ \II(U;W\mid S',C,j)
+ &\le \II(U,S',P_j;W\mid C,j)\\
+ &=\II(U,P_j;W\mid C,j)\\
+ &\le d\ln(\tau^2 n)-\E\ln\fl{N-l-j}{d}+h
+ = O_\kappa(d\ln\tau)+h .
+\end{align*}
+The equality is the conditional independence in the posterior draw. For the entropy lower bound on $W$ we further condition on the original $S$ and use the chain rule as in \eqref{eq:compare}. The remaining reference population has $N-l-j\ge d+\kappa M$ elements. In this estimate $P_j$ is used only to bound a mutual information. We do not give the prefix to the next stage.
+
+Now reveal the subset of positions of $E$ in the increasing order of $S'$ if it is within the cutoff, and a single overflow symbol otherwise. This adds at most
+\[
+ \ln\left(1+\sum_{q\le d\sqrt{\tau}}\binom nq\right)
+ =O(d\tau^{3/2})
+\]
+to the divergence, by the entropy chain rule. Both restriction events are now known from the conditioning variables. Thus restricting inflates the mean divergence by at most a factor $1+o(1)$. All $U$ labels belong to $S_{\rm new}$, so changing the reference law from $\uf{l}{S'}$ to $\uf{l}{S_{\rm new}}$ can only decrease this divergence.
+
+Write $U=(U_1,\ldots,U_B)$ with equal lengths $l'=l_{i+1}$. At any fixed conditioning value, the sum of the marginal divergences of $U_j$ from $\uf{l'}{S_{\rm new}}$ is at most the joint divergence just bounded plus
+\[
+ B\ln\fl{N_{\rm new}}{l'}-\ln\fl{N_{\rm new}}{l}
+ =O(l^2/n),\qquad N_{\rm new}=|S_{\rm new}|.
+\]
+This is entropy subadditivity. Averaging over the branch and forgetting all conditioning variables except $S_{\rm new},T,Z,r_{\rm new},G$ can only reduce the conditional divergence by convexity. Hence
+\[
+ h_{\rm new}
+ \le \frac{O_\kappa(h+d\tau^{3/2}+l^2/n)}{B}
+ =O_\kappa(d\tau^{-5/2}).
+\]
+When there is no future tree its divergence is zero. This proves the last invariant and completes the induction.
+
+
+\section{Using the deletion budget}\label{sec:lower}
+\subsection{Growing budgets and the two endpoints}
+Let $r_i$ be the removal count at stage $i$ and write
+$R_i=R-is+s\,\E r_i/d$. The entropy budget~\eqref{eq:budget}
+gives $R_i\ge-o(1)$ at every stage. Since $\E r_i=O_k(d)$, conditioning on a successful
+transfer changes the upper bound on the expected cumulative count by
+only $o(d)$. Consequently, for bounded $s$,
+\begin{equation}\label{eq:iterate}
+ R_0=R,\qquad R_{i+1}\le (1+s/(1-\kappa))R_i-s+o(1).
+\end{equation}
+The same estimate on the first removal count,
+$\E r_1/d\le R/(1-\kappa)+o(1)$, holds for $k=1$ without bounding $s$.
+
+Pass to a subsequence on which $b_n$ tends to $b\in[0,\infty]$.
+When $b=0$ the initial entropy budget suffices. For $b=\infty$ take
+$k=1$ and $d=\min\{D,\lceil n/\sqrt{\ell}\rceil\}$. Then $d=o(n)$
+and $s\to\infty$. The terminal budget forces
+$\E r_1/d\ge 1-(R+o(1))/s$. Comparing the two bounds and taking
+$\kappa\downarrow0$ proves $\liminf R\ge1$.
+
+Suppose now $0<b<\infty$ and $D\to\infty$. For each fixed $k$ take
+$d=\lfloor D/k\rfloor$. Then $s\to b/k$ and $d=o(n)$.
+Writing $a_0=1-\kappa$, subtract $a_0$ from both sides of
+\eqref{eq:iterate}, iterate and use $R_k\ge-o(1)$. This gives
+\[
+ R\ge a_0\big[1-(1+s/a_0)^{-k}\big]-o(1).
+\]
+Take the lower limit in $n$, then let $\kappa\downarrow0$ and finally
+$k\to\infty$. The resulting bound is $\liminf R\ge1-e^{-b}$.
+
+\subsection{A fixed positive number of deletions}\label{sec:finite}
+It remains to consider $D=h$ fixed, $0<b<\infty$.
+Set $k=h$, $d=1$, so $s=\ell/n\to b/h$. There are only $h$ stages.
+To obtain the exponential bound at this fixed depth, we record a
+small terminal acceptance set at every stage and exploit integer jumps.
+We continue to write $s$ for the actual value $\ell/n$.
+
+
+\step{An auxiliary path.}
+Fix $K>0$ independently of $n$.
+At stage $i<h$, condition on the old set $S$ and current information
+$C$, now also including the previous records described below.
+Take $n$ independent copies of the conditional tree labels, independently
+of the actual tree. From each copy choose a uniform path to the terminal
+layer. Keep the path $P$ whose terminal state $F_P$ has the least
+acceptance size, breaking ties by index. Put
+\[
+ z_i=\min\{\ln\tau,\max\{-K,\ln a_{F_P}\}\}.
+\]
+For the transfer include $P$ in the conditioning information.
+Keep $r_i,z_i$ in the subsequent record, discarding $P$ itself.
+Given $T,F$, each path can be specified by at most $h$ ranks in $\A(F)$, which has
+at most $\tau^2 n$ elements. Each clipped size has $O(1+\tau^2 n)$
+possible values. All these records thus cost $O_h(\ln n)$ nats.
+The actual labels given $S,C$ are independent of the auxiliary draw, so
+\eqref{eq:kl} is unchanged when $P$ is added. All other arguments
+of Section~\ref{sec:transfer} apply with these records in the
+conditioning, since the records are fixed before resampling.
+
+Retain all counts $r_i$ and $z_i$ in the final law, and write
+\[
+ A=a_{F_h},\quad Y_*=\max\{-K,\ln A\},\quad
+ T_*=R+Y_*,\quad q_i=(i-r_i)s,\quad J_i=r_{i+1}-r_i .
+\]
+Expectations below refer to this final law unless otherwise specified.
+The marginal bound and Jensen's inequality give
+\begin{equation}\label{eq:score}
+ \E T_*\le R+\ln(1+e^{-K}+o(1)),\qquad
+ \E(z_i-Y_*)_+=o(1).
+\end{equation}
+Indeed, a uniform path in the actual remaining tree has probability at
+most $1/(n+1)$ of having strictly smaller terminal acceptance size than
+all auxiliary paths, by conditional exchangeability. Every transfer
+preserves the joint marginal of the current records, state and remaining
+labels before its restriction. After restriction their law is dominated
+by $1+o(1)$ times this marginal. Following the uniform branches therefore
+increases the preceding probability by at most this factor. The positive
+difference is at most $K+\ln\tau$.
+
+\step{The conditional removal bound.}
+Let $\mathcal B_i$ be the record $(r_0,z_0,\ldots,r_i,z_i)$ and put
+$p_i=\E[J_i\mid\mathcal B_i]$, setting $p_i=0$ on records outside the support of the final law. We claim
+\begin{align}
+ \E(q_i+\min\{p_i,1\}-T_*)_+&\le\kappa+o(1) &&(i<h),\label{eq:loss}\\
+ \E(q_h-T_*)_+&=o(1). \label{eq:last}
+\end{align}
+First take any sequence of events $H$ determined by $\mathcal B_i$
+whose probabilities stay bounded below and on which $q_i,z_i$ are bounded.
+In the law just before transfer $i$, the event also has probability bounded
+below. Indeed the two record laws differ in total variation by $o(1)$
+by the domination just proved. Conditioning at this stage on $H$ leaves
+the resampling rule unchanged. The density and mean divergence bounds
+change by at most constant factors.
+
+
+Given $P$, all the old keys lie in
+$\A(F)\cap(\A(F_P)\cup P)$. This set has size at most
+$M_i^*=\eps v e^{z_i}+h$, also when $z_i$ is clipped above since
+$a_F\le\tau$. Use $\ln M_i^*$ as the log alphabet size in the entropy
+profiles, averaging this known log size in each conditioning class.
+Both profiles acquire the same shift, independent of the prefix length,
+and $f_0\ge0$. In~\eqref{eq:budget} the change is $n\,\E[z_i\mid H]+o(n)$,
+since $r_i\le h\sqrt{\tau}$ and $-K\le z_i\le\ln\tau$.
+The inserted $i$ keys can still be described within $\A(F)$ at a cost
+of at most $i\ln(\eps v)+O_h(\ln\tau)$. Thus the proof of
+\eqref{eq:remove}, conditional on $H$, gives
+\[
+ (1-\kappa)\E[J_i\mid H]\le
+ \E[R-q_i+z_i\mid H]+o(1).
+\]
+This inequality holds in the final law. On the left, the nonnegative
+jump has bounded conditional mean before restriction and the subsequent
+law is dominated by $1+o(1)$ times that law. On the right, the bounded
+variables change in mean by $o(1)$.
+
+Apply this argument to $H=\{q_i+(1-\kappa)\min(p_i,1)>R+z_i\}$.
+On $H$ the indicated variables are bounded because $q_i\le hs$,
+$z_i\ge-K$ and $-o(1)\le R\le2$. As $H$ is record-measurable,
+$\E[p_i\mid H]=\E[J_i\mid H]$. The expectation of the positive
+part of $q_i+(1-\kappa)\min(p_i,1)-R-z_i$ is therefore $o(1)$.
+If $\Prb(H)$ tends to zero this follows directly from boundedness,
+and subsequence selection covers the general case. Now use
+\eqref{eq:score} to obtain~\eqref{eq:loss}.
+At the terminal stage condition instead on $\{q_h>T_*\}$.
+The same entropy budget with alphabet size $\eps v e^{Y_*}$ gives
+$0\le\E[T_*-q_h\mid q_h>T_*]+o(1)$ whenever this event has probability
+bounded below. The positive part is bounded, proving~\eqref{eq:last}.
+
+\step{Stopping at an integer jump.}
+Put $v_i=1-\exp(-(h-i)s)$ and $y=v_{i+1}$, so
+$v_i=1-e^{-s}(1-y)$. For $p\ge0$ choose the action and slope $\lambda$
+in the following order.
+\[
+\begin{array}{lll}
+\toprule
+\text{Condition}&\text{Action at jump }j&\lambda\\ \midrule
+ p<y &\text{continue}&s\\
+ y\le p<\min\{1,s+y\}&\text{continue if }j=0,\ \text{stop otherwise}&s+y-p\\
+ \text{all remaining cases}&\text{stop}&0\\
+\bottomrule
+\end{array}
+\]
+For every integer $j\ge0$,
+\begin{equation}\label{eq:stop}
+ v_i+\lambda(p-j)\le
+ \begin{cases}
+ s(1-j)+y &\text{on continuation},\\
+ \min\{p,1\}&\text{on stopping}.
+ \end{cases}
+\end{equation}
+In the first and last cases use $v_i\le\min\{1,y+s(1-y)\}$.
+In the middle case the hardest jumps are $0$ and $1$, both giving
+$v_i\le p^2+(1-p)(s+y)$. To see this, write $x=(p-y)/(1-y)$.
+Then $0\le x\le p\le1$ and
+\[
+ p^2+(1-p)(s+y)-y=(1-y)\{px+(1-x)s\}
+ \ge (1-y)(1-e^{-s}).
+\]
+Indeed the minimum of $x^2+(1-x)s$ over $[0,1]$ is
+$1-(1-s/2)_+^2\ge1-e^{-s}$.
+
+Start live at stage zero. Apply~\eqref{eq:stop} with $p=p_i$ and
+$j=J_i$ while live, staying stopped thereafter.
+The indicator $I_i$ of being live before stage $i$ is
+$\mathcal B_i$-measurable, so $\E[I_i\lambda(p_i-J_i)]=0$.
+Since $q_{i+1}=q_i+s(1-J_i)$, subtracting $T_*$ after adding $q_i$
+and using~\eqref{eq:loss} gives
+\[
+ \E[I_i(q_i+v_i-T_*)]\le
+ \E[I_{i+1}(q_{i+1}+v_{i+1}-T_*)]+\kappa+o(1).
+\]
+Sum over the $h$ stages and use $v_h=0$, \eqref{eq:last} and
+\eqref{eq:score} to get
+\[
+ 1-e^{-hs}\le R+\ln(1+e^{-K})+h\kappa+o(1).
+\]
+First let $n\to\infty$, then $\kappa\downarrow0$ and $K\to\infty$.
+This proves $\liminf R\ge 1-e^{-b}$.
+
+From any subsequence one can first select a limit of $b_n$ in
+$[0,\infty]$, then a further subsequence on which $D$ is constant
+or tends to infinity. Thus no subsequence can violate the lower bound
+by a fixed positive amount. In bits, this and Section~\ref{sec:upper}
+give Theorem~\ref{thm:main}.\hfill$\square$
+
+
+\section{Verification and future work}
+The accompanying Lean development proves Theorem~\ref{thm:main} from
+the machine model for every deletion budget. The formal proof uses
+a variant of the resampling argument in Sections~\ref{sec:transfer}
+and~\ref{sec:lower}. At each depth, all branches share one list of
+candidate deletion blocks. The proof selects a block and a prefix
+length by averaging, then applies induction on the remaining stages.
+The declarations \texttt{AMQ.main\_theorem} and \texttt{AMQ.main\_cases}
+give the bounds and their three consequences in bits.
+
+\step{Future work.}
+For $D=\Theta(n/L)$ we determine the order of the excess space.
+Its sharp linear coefficient remains open. In particular, for fixed
+$c>0$, $L=o(n)$ and $D\sim cn/L$, determine the optimal excess to
+within $o(n)$ bits.
+
+\section*{Contributions and review}
+Atsuki Sato selected the problem and the scope of the main theorem.
+OpenAI Codex developed the proof, drafted the manuscript, wrote the
+Lean formalization and ran the build checks. This is a research draft.
+
+\begin{thebibliography}{9}
+\bibitem{carter}
+L. Carter, R. Floyd, J. Gill, G. Markowsky and M. Wegman.
+\href{https://doi.org/10.1145/800133.804332}{Exact and approximate membership testers}.
+\emph{STOC}, 59--65, 1978.
+\bibitem{kw}
+W. Kuszmaul and S. Walzer.
+\href{https://doi.org/10.1145/3618260.3649649}{Space lower bounds for dynamic filters and value-dynamic retrieval}.
+\emph{STOC}, 2024.
+\bibitem{klz}
+W. Kuszmaul, J. Liang and R. Zhou.
+\href{https://arxiv.org/abs/2510.18129}{Fingerprint filters are optimal}.
+arXiv:2510.18129, 2025.
+\bibitem{csy}
+Q. Chen, Z. Shen and Z. Yu.
+\href{https://arxiv.org/abs/2608.22413}{Beyond the static barrier for ordinary dynamic approximate membership}.
+arXiv:2608.22413, 2026.
+\end{thebibliography}
+\end{document}
