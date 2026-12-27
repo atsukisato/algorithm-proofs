@@ -1,0 +1,36 @@
+name: AMQ Palomar preflight
+
+on:
+  # Run before this workflow is available for manual dispatch on main.
+  push:
+    branches: [project/02-bounded-deletions]
+  workflow_dispatch:
+    inputs:
+      maintainer:
+        description: I am a responsible author or maintainer of the AMQ formalization
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    if: >-
+      github.event.repository.private == false &&
+      ((github.event_name == 'workflow_dispatch' && inputs.maintainer) ||
+       (github.event_name == 'push' && github.repository == 'atsukisato/algorithm-proofs' &&
+        github.actor == 'atsukisato' && contains(github.event.head_commit.message, '[palomar-preflight]')))
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@063828e4d5a13cb3a5f7a5f853b3c320e2d980dc
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: 063828e4d5a13cb3a5f7a5f853b3c320e2d980dc
+      request_id: preflight002
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        {"project_path":"02-Approximate-membership-with-bounded-deletions/lean",
+         "comparator_config_path":"02-Approximate-membership-with-bounded-deletions/lean/comparator.json",
+         "authorization_relationship":"I am a responsible author or maintainer"}

@@ -1,6 +1,6 @@
 # Publishing an algorithmic result
 
-For the Hanoi paper, follow the [release checklist](docs/HANOI_RELEASE.md) for the exact build, archive, preflight and badge commands.
+For build, archive, preflight and badge commands, follow the checklist for [Hanoi](docs/HANOI_RELEASE.md) or [approximate membership](docs/AMQ_RELEASE.md).
 
 Give each independently citable result one numbered directory. Its README should answer three questions. What did we learn? Which claims have been checked? How can a reader reproduce those checks?
 
