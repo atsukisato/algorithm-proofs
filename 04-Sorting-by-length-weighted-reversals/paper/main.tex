@@ -1,0 +1,434 @@
+% Compile with pdfLaTeX. The bibliography is embedded.
+\documentclass[a4paper,11pt]{article}
+% Keep repeated builds with the same pdfTeX installation byte-identical.
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,microtype,booktabs,mathtools}
+\usepackage[margin=26mm,top=26mm,bottom=25mm,footskip=13mm]{geometry}
+\usepackage[table]{xcolor}
+\definecolor{ink}{RGB}{21,59,89}
+\usepackage[unicode,colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Sorting by length-weighted reversals for all exponents},pdfauthor={Atsuki Sato}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Sorting by length-weighted reversals for all exponents}
+\fancyhead[R]{\small\sffamily\color{ink}\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.5pt}
+\newtheoremstyle{result}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{ink}}{.}{0.6em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{ink}Sorting by length-weighted reversals for all exponents\par}
+  \vspace{0.5em}{\large Atsuki Sato\par}
+\end{center}
+\begin{abstract}
+We determine the worst-case cost of sorting a permutation by reversals when reversing
+$\ell$ entries costs $\ell^\alpha$. For every fixed $0<\alpha<1$, we improve the lower bound from $\Omega(n)$ to
+$\Omega_\alpha(n\log n)$, matching the upper bound of Bender et al.
+Our bounds are uniform in all $\alpha\ge0$, including exponents that vary with $n$.
+A single random permutation attains the worst-case order simultaneously for all
+exponents with probability $1-\exp(-\Omega(n))$.
+The proof encodes reversals by their lengths and offsets from marked positions,
+then applies the encoding to random restrictions of the input.
+\end{abstract}
+
+\noindent{\sffamily\bfseries Problem setting.}\quad
+In one move, choose a contiguous interval of a permutation of $1,\ldots,n$ and
+reverse it. A move of length $\ell\ge2$ costs $\ell^\alpha$. For example,
+\[
+  \underline{312}\,4 \ \xrightarrow{\ 3^\alpha\ }\ \underline{21}\,34 \ \xrightarrow{\ 2^\alpha\ }\ 1234.
+\]
+This sorting sequence costs $3^\alpha+2^\alpha$. Let $D_\alpha(\pi)$ be the minimum
+total cost over all sequences sorting $\pi$, and let
+$B_\alpha(n)=\max_{\pi\in S_n}D_\alpha(\pi)$.
+How does $B_\alpha(n)$ grow with $n$ and $\alpha$?
+
+\begin{theorem}[Uniform bounds]\label{main}
+Let $\Pi_n$ be uniform on $S_n$. For $n\ge2$ and $\alpha\ge0$,
+\[
+  \boxed{\displaystyle B_\alpha(n)\asymp \E D_\alpha(\Pi_n)\asymp F_\alpha(n)}
+\]
+where both comparisons have absolute constants and
+\[
+ F_\alpha(n)=
+ \begin{cases}
+ n\!\left(1+\alpha\log n\min\!\left\{\log n,\dfrac{1}{1-\alpha}\right\}\right)
+    & 0\le\alpha\le1,\\[6pt]
+ n^\alpha\min\!\left\{\log n,\dfrac{1}{\alpha-1}\right\}^{\!2}
+    & 1<\alpha\le2,\\[5pt]
+ 2^\alpha n^2 & \alpha>2.
+ \end{cases}
+\]
+Here $\log=\log_2$ and $1/(1-\alpha)=+\infty$ at $\alpha=1$.
+With probability $1-\exp(-\Omega(n))$, the same $\Pi_n$ satisfies
+$D_\alpha(\Pi_n)\asymp F_\alpha(n)$ simultaneously for every $\alpha\ge0$.
+\end{theorem}
+
+\noindent{\sffamily\bfseries Consequences for fixed exponents.}\quad
+The worst-case order is now determined across the entire range.
+For $0<\alpha<1$, we raise the lower bound from $\Omega(n)$ to
+$\Omega_\alpha(n\log n)$, closing the gap in \cite[Table~1]{bender}.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Fixed exponent & Worst-case cost & Matching bounds\\
+\midrule
+$\alpha=0$ & $\Theta(n)$ & Classical, see Section~\ref{wide}\\
+\rowcolor{ink!7}
+$\boldsymbol{0<\alpha<1}$ & $\boldsymbol{\Theta_\alpha(n\log n)}$ & \textbf{This work}\\
+$\alpha=1$ & $\Theta(n\log^2 n)$ & Kozma \cite{kozma}\\
+$1<\alpha<2$ & $\Theta_\alpha(n^\alpha)$ & Bender et al.\ \cite{bender}\\
+$\alpha\ge2$ & $\Theta_\alpha(n^2)$ & Bender et al.\ \cite{bender}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The distinction between fixed and varying exponents matters near zero and one.
+The cost stays linear for $\alpha=O(1/\log n)$ and has order $n\log^2 n$
+throughout $|\alpha-1|=O(1/\log n)$. For instance, at
+$\alpha=1-1/\sqrt{\log n}$ it has the intermediate order $n(\log n)^{3/2}$.
+
+\newpage
+\section{Introduction}
+A reversal of two adjacent entries costs a constant for any fixed exponent.
+Writing down its position, however, can take $\log n$ bits. Charging this many
+bits per move proves only a linear lower bound by counting permutations.
+We show that the resulting permutation can be encoded using $n$ initial bits
+and $O(\log\ell)$ additional bits per reversal of length $\ell$.
+Since $\log\ell=O_\alpha(\ell^\alpha)$ for every fixed $\alpha>0$, this
+immediately implies the lower bound in the highlighted row on page~1.
+
+Bender et al.\ \cite{soda,bender} studied power costs for binary sequences
+and permutations. Our inputs are unsigned permutations in a linear order.
+Kozma \cite{kozma} established the sharp linear-weight bound by summing
+entropy changes over windows of several sizes. We sum bounds for restrictions
+to random subsets of the labels. This gives a different proof at $\alpha=1$
+and retains the dependence on $\alpha$ on both sides of one.
+All costs here count only the reversals. The time to find an optimal sequence
+for a given input is a separate question.
+
+\section{Describing a permutation by marked positions}
+Put $g(0)=0$ and $g(k)=\lfloor\log k\rfloor$ for integers $k\ge1$.
+The logarithmic cost of a sequence is $\sum_i g(\ell_i)$.
+We use the commutation of disjoint and nested reversals, a property
+also used for signed permutations by Bergeron et al.\ \cite[Section~4]{bergeron}.
+
+\begin{lemma}[Encoding]\label{code}
+Fix any starting row of $n$ distinct labels. Every endpoint reachable at logarithmic
+cost $t$ admits a binary description of length at most $n+13t$.
+The decoder needs only the starting row and the description.
+\end{lemma}
+\begin{proof}
+Fix the desired endpoint. At each stage call a move \emph{feasible} if some
+path to the endpoint with exactly the remaining logarithmic budget starts
+with that move. Keep an ordered list of marks meeting every feasible interval.
+Initially mark all $n$ positions from left to right. Repeated marks are allowed.
+Stop as soon as the endpoint is reached.
+
+Let $k$ be the first mark. If no feasible move contains $k$, write a zero and
+discard that mark. Otherwise choose a feasible interval $I$ containing $k$.
+Write a one, its length $\ell$, and the offset of $k$ from its left end.
+Reverse $I$, subtract $g(\ell)$ from the budget and carry every mark along
+with its entry. Prepend the two endpoints of $I$ to the mark list, left one first.
+
+To check the invariant, let $J$ be feasible in the new row. If $J$ contains
+an endpoint of $I$, it has a new mark. Otherwise $J$ is disjoint from $I$
+or lies strictly inside it. In the disjoint case $J$ could have gone first,
+so it retains an old mark. In the nested case reflect $J$ back through $I$ to
+obtain $J'$. Reversing $J'$ and then $I$ gives the same row as reversing $I$
+and then $J$. Indeed, if the initial block of $I$ is $XYZ$ with $Y$ the
+block of $J'$, both orders give $\overline Z\,Y\,\overline X$, where a bar
+denotes reversal. The cost is unchanged, so $J'$ was feasible and its mark
+moves into $J$. This proves the invariant.
+
+A nonnegative integer $k$ has a prefix code of length at most $2g(k)+3$. Encode zero by
+a zero bit and a positive $k$ by a one bit, its parity bit and the code of
+$\lfloor k/2\rfloor$. A move uses at most $4g(\ell)+7$ bits including its
+directive. There are at most $t$ moves, each creating two marks. Thus at most
+$n+2t$ marks can be discarded. A feasible continuation exists at every step,
+so the encoder cannot run out of marks before finishing. The encoder need only show that a description exists. The decoder follows
+the directives until the bits end. Its mark list identifies the left end
+of each move from the transmitted offset. The total length is at most
+$n+2t+4t+7t$.
+\end{proof}
+\newpage
+\section{Hard orders and random restrictions}\label{restriction}
+Fix any $m$ distinct labels and their desired order. Call an arrangement
+\emph{hard} if every path to the desired order has logarithmic cost at least
+$m g(m)/4096$. Call all other arrangements easy.
+
+\begin{lemma}\label{hard}
+For $m\ge2$ the easy fraction $q_m$ satisfies
+$q_m\le 2^{-1-\lfloor m/64\rfloor}$.
+\end{lemma}
+\begin{proof}
+If $m<64$, the threshold is below one and only the desired order is easy.
+For $m\ge64$, read a sorting path backwards. A reversal is its own inverse,
+so Lemma~\ref{code} gives at most $2^{m+13m g(m)/4096+1}$ easy orders.
+The last $\lceil m/2\rceil$ factors of $m!$ are at least $2^{g(m)-1}$ each.
+Since $g(m)\ge6$,
+\[
+ m+\frac{13m g(m)}{4096}+2+\frac{m}{64}
+ \ \le\ \frac{m}{2}(g(m)-1)\ \le\ \log(m!).
+\]
+Dividing the count by $m!$ proves the claim.
+\end{proof}
+
+In particular, at least half of all inputs require logarithmic cost
+$\Omega(n\log n)$. For $\alpha>0$ and $\ell\ge2$,
+\begin{equation}\label{log}
+ \alpha g(\ell)\le \frac{\ln(\ell^\alpha)}{\ln 2}\le 2\ell^\alpha .
+\end{equation}
+Thus the expected optimal cost is $\Omega(\alpha n\log n)$.
+This already proves the needed lower bound for fixed $0<\alpha<1$.
+For $\alpha$ close to one we must also account for the work that remains
+after most of the input has been removed.
+
+\subsection{Restricting a path}
+For a set $S$ of labels write $\pi|_S$ for the subsequence retaining exactly $S$.
+In every intermediate row of a sorting sequence the retained entries of
+a reversed interval are consecutive in the restricted row. They reverse their
+order, so projecting the moves gives a valid path from $\pi|_S$ to its
+desired order. Moves of projected length zero or one cost zero under $g$.
+
+Choose $S$ uniformly among the $m$-subsets, put $p=m/n$, and consider a
+fixed move of length $\ell$. Its projected length $X$ satisfies
+\[
+  \E X=p\ell,\qquad
+  \E[X(X-1)]=\ell(\ell-1)\frac{m(m-1)}{n(n-1)}\le(p\ell)^2 .
+\]
+These identities follow by counting retained labels and ordered pairs of
+distinct retained labels. We have $g(X)\le X(X-1)$ and,
+by \eqref{log} with $\alpha=1/4$, $g(X)\le8X^{1/4}$. By concavity,
+\begin{equation}\label{psi}
+ \E g(X)\le\psi(p\ell),\qquad
+ \psi(x)=\min\{x^2,16x^{1/4}\}.
+\end{equation}
+We have left a factor of two in the second bound. The elementary inequality
+$y^{1/4}\le x^{1/4}(1+y/x)$ for $x>0$, $y\ge0$ gives the same estimate.
+
+For a path $P$ with lengths $\ell_i$ define
+$R_m(P)=\sum_i\psi(m\ell_i/n)$. If an $r$ fraction of the $m$-subsets
+give hard orders, every such path satisfies
+\begin{equation}\label{proj}
+ R_m(P)\ge r m g(m)/4096 .
+\end{equation}
+If we choose one path $P_\pi$ for each input, every fixed $S$ has a uniform
+induced order under $\Pi_n$. Lemma~\ref{hard} gives
+$\E R_m(P_{\Pi_n})\ge m g(m)/8192$ for every $2\le m\le n$.
+
+\newpage
+\section{Summing the cost over sample sizes}\label{scales}
+The next argument applies either to paths chosen for uniform random inputs,
+or to a single fixed path. In the latter case expectations are redundant.
+Suppose that a random path $P$ satisfies
+\begin{equation}\label{hyp}
+ \E R_m(P)\ge m g(m)/32768\qquad(2\le m\le n).
+\end{equation}
+Write $C_\alpha(P)=\sum_i\ell_i^\alpha$. Put $k=\lfloor\log n\rfloor$ and
+$M_\alpha(h)=\sum_{j=1}^h j\,2^{(1-\alpha)j}$.
+
+\begin{lemma}\label{dyadic}
+If \eqref{hyp} holds, then for $1/2\le\alpha\le3/2$,
+\[
+ n^\alpha M_\alpha(k)\le 10^7 \E C_\alpha(P).
+\]
+\end{lemma}
+\begin{proof}
+The relevant quantity for a move of length $\ell$ is $x=m\ell/n$, its
+expected size after restriction. We first show that
+$\psi(x)/x^\alpha$ sums to at most $160$ along any finite list of
+successively doubled positive arguments. Define
+\[
+ H(x)=
+ \begin{cases}
+ 160-8x^{1/4} & 0<x\le1,\\
+ 144x^{-1/4} & x>1.
+ \end{cases}
+\]
+For $x\le1$ the ratio is at most $x^{1/4}$. If $2x\le1$ then
+$H(x)-H(2x)\ge x^{1/4}$ since $2^{1/4}\ge9/8$.
+If $x\le1<2x$ the drop is at least $152-144=8$.
+For $x>1$ the ratio is at most $16x^{-1/4}$, and the drop is
+$144(1-2^{-1/4})x^{-1/4}\ge16x^{-1/4}$.
+Thus the sum telescopes and $0\le H(x)\le160$.
+
+Apply \eqref{hyp} with $m=2^j$ for $1\le j\le k$ and multiply by
+$(n/m)^\alpha$. For an individual path the contribution of one move is
+\[
+ \sum_{j=1}^k (n/2^j)^\alpha\psi(2^j\ell/n)
+ =\ell^\alpha\sum_{j=1}^k
+     \frac{\psi(2^j\ell/n)}{(2^j\ell/n)^\alpha}
+ \le160\,\ell^\alpha.
+\]
+Summing over the moves and taking expectations proves the lemma, since
+$160\cdot32768<10^7$.
+\end{proof}
+
+\subsection{Evaluating the geometric sum}
+For $h=k$ or $k+1$ and $1/2\le\alpha\le2$ we have, uniformly,
+\begin{equation}\label{geometric}
+ n^\alpha M_\alpha(h)\asymp F_\alpha(n).
+\end{equation}
+Indeed, if $\delta=1-\alpha\ge0$, reverse the index to obtain
+$2^{\delta h}\sum_{i=0}^{h-1}(h-i)2^{-\delta i}$.
+The sum after the prefactor is comparable to
+$h\min\{h,1/\delta\}$. For the lower bound retain
+$0\le i<\min\{h/2,1/\delta\}$. For the upper bound replace $h-i$ by
+$h$ and use both the number of terms and the geometric sum.
+At $\delta=0$ the sum is exactly $h(h+1)/2$.
+Here $n^\alpha 2^{\delta h}\asymp n$ and $\alpha\ge1/2$.
+
+If $\delta=\alpha-1>0$, retain $1\le j\le\min\{h,1/\delta\}$ for the
+lower bound. For the upper bound use $h(h+1)/2$ and
+$\sum_{j\ge1}j2^{-\delta j}=2^{-\delta}/(1-2^{-\delta})^2$.
+Since $1-2^{-\delta}\asymp\delta$ for $0<\delta\le1$, both estimates
+give the claimed comparison.
+
+\noindent Combining Lemma~\ref{dyadic} with \eqref{geometric} gives the desired
+lower bound for $1/2\le\alpha\le3/2$. In particular, at $\alpha=1$ each
+sample size $2^j$ contributes a lower bound proportional to $nj$ after
+weighting. Their sum has order $n\log^2 n$. The telescoping estimate is
+what allows these contributions to be added without counting a move too often.
+
+\newpage
+\section{Completing the bounds for the mean and worst case}\label{finish}
+Choose a minimum-cost path for each permutation. Such a path exists.
+Adjacent swaps suffice to sort, and each move costs at least one, so restricting
+to paths no more expensive than a given sorting path leaves finitely many choices.
+The maximum over input permutations is also attained.
+
+\subsection{Lower bounds away from exponent one}
+For $0\le\alpha\le1/2$, Lemma~\ref{hard} gives an expected logarithmic cost at least
+$n g(n)/8192$. A move has logarithmic cost at most $g(n)$, so the expected
+number of moves is $\Omega(n)$. Combining this with \eqref{log} gives
+$\Omega(n(1+\alpha\log n))$, which suffices since $1/(1-\alpha)\le2$.
+
+For $\alpha\ge3/2$, use $m=2$ in \eqref{hyp}. Since $\psi(x)\le x^2$,
+$\E\sum_i\ell_i^2\gtrsim n^2$. For $3/2\le\alpha\le2$ multiply by
+$n^{\alpha-2}$ and use $\ell_i\le n$. For $\alpha>2$ multiply by
+$2^{\alpha-2}$ and use $\ell_i\ge2$. This gives $\E D_\alpha(\Pi_n)\gtrsim
+F_\alpha(n)$ for all remaining exponents. The worst case is at least the mean.
+
+\subsection{Binary grouping and adjacent swaps}
+Let $h=\lfloor\log n\rfloor+1$, so $n<2^h\le2n$. Think of $2^h$ as the capacity
+of the row. Unused space at the end costs nothing. For a subproblem of capacity
+$2^r$, split its target row into two consecutive groups of capacity $2^{r-1}$.
+Gather the entries of the first group before those of the second, then
+sort each group recursively.
+
+To gather, merge consecutive pairs of runs already grouped by destination,
+starting with single entries. For a pair with group blocks $A_1 A_2 B_1 B_2$,
+exchange $A_2$ and $B_1$ by reversing the two blocks separately and then their
+union. Skip trivial moves. This preserves order within each group. We use the loose bound of six
+reversals per merge to match the general procedure below. The capacity $2^t$ occurs at
+$h-t+1$ recursion depths, with at most $2^{h-t}$ merges at each depth.
+For $1/2\le\alpha\le2$ the total cost is at most
+\[
+  6\sum_{t=1}^{h}(h-t+1)2^{h-t}2^{\alpha t}
+  =6\cdot 2^{\alpha h}\sum_{j=1}^{h}j\,2^{(1-\alpha)(j-1)}
+  \lesssim F_\alpha(n)
+\]
+by \eqref{geometric}. For $\alpha>2$, at most $\binom n2$ adjacent swaps suffice.
+
+\subsection{Many groups for small exponents}\label{wide}
+Suppose $0\le\alpha\le1/2$. Take $d=\lfloor1/\alpha\rfloor$ if $\alpha>0$
+and $d=h$ otherwise. Write $q=2^d$, so $q^\alpha\le2$. A subproblem of
+capacity $s\le q$ can be sorted in cost at most $2s$ by repeatedly bringing
+the next desired label to the front of the remaining suffix with one reversal.
+
+For $s>q$ split the target into $q$ groups of capacity $s/q$. First group each
+chunk of capacity $q$ at cost at most $2q$, using the same selection procedure
+with the stable order by group as its target. Merge grouped chunks in pairs at
+widths $w=q2^j$ for $1\le j\le\log(s/q)$. At each merge, move the next group
+of the right chunk past the remaining groups of the left chunk, using the same
+three-reversal exchange. At most $3q$ moves per pair suffice. At width $w$ the cost is
+at most $(s/w)3q w^\alpha\le6s\,2^{-j/2}$. Hence grouping costs $O(s)$.
+Recursing within groups gives $\lceil h/d\rceil=O(1+\alpha\log n)$ rounds
+of cost $O(n)$ each, as required.
+
+\newpage
+\section{A single hard input for all exponents}\label{tail}
+The uniform estimates so far allow the worst input to depend on the exponent.
+We finish by showing that almost every permutation works for all exponents at once.
+
+\begin{lemma}\label{allscales}
+Except on a set of probability at most $4n\,2^{-\lfloor n/1920\rfloor}$,
+a uniform permutation has the following property for every $2\le m\le n$.
+More than one eighth of its $m$-label restrictions are hard.
+\end{lemma}
+\begin{proof}
+Fix $m$ and put $b=\lfloor n/m\rfloor$. Independently of the permutation,
+shuffle the labels and cut them into $b$ groups of $m$ labels, ignoring any
+remainder. Let $X$ count the groups whose induced order is easy.
+Each group is marginally a uniform $m$-subset.
+
+Fix an input violating the property at this $m$. Its conditional expected
+number of hard groups is at most $b/8$. Markov's inequality gives conditional
+probability at least $1/4$ for the event $X\ge5b/6$.
+
+Now fix the partition and draw the input uniformly. The relative orders
+inside disjoint groups are independent and uniform, as is seen by generating
+the input from independent continuous random keys.
+With $u=\lfloor m/64\rfloor$ and $A=2^{2+u}$, Lemma~\ref{hard} yields
+\[
+  \E A^X=(1+(A-1)q_m)^b\le3^b .
+\]
+On the event $X\ge5b/6$, we have
+\[
+  (2+u)X\ \ge\ \frac{5}{6}(2+u)b
+        \ \ge\ \frac85 b + \frac{(1+u)b}{15}
+        \ \ge\ b\log 3+\frac{n}{1920}.
+\]
+The last step uses $3^5\le2^8$ and $n\le2mb\le128(1+u)b$.
+Markov's inequality for $A^X$ therefore bounds the event probability by
+$2^{-n/1920}$. Averaging over the partition and comparing with the first
+conditional estimate bounds the failure probability at size $m$ by
+$4\cdot2^{-n/1920}$. A union bound over $m$ proves the lemma.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{main}]
+Fix an input satisfying Lemma~\ref{allscales}. At $m=n$ the input itself is
+hard. For each sorting path \eqref{proj} now gives \eqref{hyp} without taking
+expectations. Thus the lower bounds in Sections~\ref{scales} and~\ref{finish}
+hold path by path. The upper bounds apply to every input. The good event was
+chosen before the path and the exponent, proving simultaneity.
+For $n\ge122880$, the displayed failure bound is at most
+$2^{-\lfloor n/3840\rfloor}$. Indeed $4n\le15360(k'+1)\le2^{k'}$
+for $k'=\lfloor n/3840\rfloor\ge32$, by induction.
+\end{proof}
+
+\begin{thebibliography}{9}
+\small
+\bibitem{soda}
+M.~A. Bender, D.~Ge, S.~He, H.~Hu, R.~Y. Pinter, S.~Skiena and F.~Swidan.
+\href{https://www3.cs.stonybrook.edu/~bender/pub/SODA04-reversal.pdf}{Improved bounds on sorting with length-weighted reversals}.
+\emph{SODA}, 919--928, 2004.
+\bibitem{bender}
+M.~A. Bender, D.~Ge, S.~He, H.~Hu, R.~Y. Pinter, S.~Skiena and F.~Swidan.
+\href{https://doi.org/10.1016/j.jcss.2007.08.008}{Improved bounds on sorting by length-weighted reversals}.
+\emph{Journal of Computer and System Sciences} 74(5), 744--774, 2008.
+\bibitem{bergeron}
+A.~Bergeron, C.~Chauve, T.~Hartman and K.~St-Onge.
+\href{https://cchauve.github.io/publications.html}{On the properties of sequences of reversals that sort a signed permutation}.
+\emph{JOBIM}, 99--108, 2002.
+\bibitem{kozma}
+L.~Kozma. \href{https://arxiv.org/abs/2611.25842}{Sorting by block-reversals: closing the gap}.
+arXiv:2611.25842, 2026.
+\end{thebibliography}
+\end{document}

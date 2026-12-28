@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Reversals.Main",
+  "theorem_names": ["Reversals.main_theorem", "Reversals.fixed_exponent", "Reversals.optimal_spec", "Reversals.worst_spec"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

@@ -641,27 +641,11 @@ or tends to infinity. Thus no subsequence can violate the lower bound
 by a fixed positive amount. In bits, this and Section~\ref{sec:upper}
 give Theorem~\ref{thm:main}.\hfill$\square$
 
-
-\section{Verification and future work}
-The accompanying Lean development proves Theorem~\ref{thm:main} from
-the machine model for every deletion budget. The formal proof uses
-a variant of the resampling argument in Sections~\ref{sec:transfer}
-and~\ref{sec:lower}. At each depth, all branches share one list of
-candidate deletion blocks. The proof selects a block and a prefix
-length by averaging, then applies induction on the remaining stages.
-The declarations \texttt{AMQ.main\_theorem} and \texttt{AMQ.main\_cases}
-give the bounds and their three consequences in bits.
-
-\step{Future work.}
+\section{Future work}
 For $D=\Theta(n/L)$ we determine the order of the excess space.
 Its sharp linear coefficient remains open. In particular, for fixed
 $c>0$, $L=o(n)$ and $D\sim cn/L$, determine the optimal excess to
 within $o(n)$ bits.
-
-\section*{Contributions and review}
-Atsuki Sato selected the problem and the scope of the main theorem.
-OpenAI Codex developed the proof, drafted the manuscript, wrote the
-Lean formalization and ran the build checks. This is a research draft.
 
 \begin{thebibliography}{9}
 \bibitem{carter}

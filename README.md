@@ -34,6 +34,45 @@ H(n)\le n\lfloor\log_2 n\rfloor+Cn.
 
 The first row follows the technical report. The [project overview](05-Half-selection-networks/#leading-coefficients) explains the logarithm conventions and the additional depth guarantee in the second row. Lean proves the size bound, preservation of the input multiset and separation for every linear order, including ties.
 
+### 04 · [Sorting by length-weighted reversals for all exponents](04-Sorting-by-length-weighted-reversals/)
+
+<!-- reversals-badges -->
+[![Lean 4.36.0 verified](https://img.shields.io/badge/Lean_4.36.0-verified-218739)](04-Sorting-by-length-weighted-reversals/lean/README.md)
+[![Palomar unregistered](https://img.shields.io/badge/Palomar-unregistered-707070)](docs/REVERSALS_RELEASE.md#palomar)
+[![Hexagon unsubmitted](https://img.shields.io/badge/Hexagon-unsubmitted-707070)](docs/REVERSALS_RELEASE.md#hexagon)
+<!-- /reversals-badges -->
+
+29 December 2026 · [Paper](04-Sorting-by-length-weighted-reversals/paper/main.pdf) · [Lean proof](04-Sorting-by-length-weighted-reversals/lean/Reversals/Main.lean) · [Fixed exponents](04-Sorting-by-length-weighted-reversals/lean/Reversals/Fixed.lean) · [Reproduction](04-Sorting-by-length-weighted-reversals/#reproduction)
+
+**The worst-case order is determined for every fixed exponent.** In the range $0<\alpha<1$, we raise the lower bound from $\Omega(n)$ to $\Omega_\alpha(n\log n)$, matching the upper bound in [Bender et al.](https://www3.cs.stonybrook.edu/~bender/pub/JCSS08-reversal.pdf#page=3).
+
+**Problem setting.** Reverse one contiguous interval of a permutation at a time. A reversal of length $\ell$ costs $\ell^\alpha$. For example, $3124\to2134\to1234$ costs $3^\alpha+2^\alpha$. Let $B_\alpha(n)$ be the maximum over all input permutations of their minimum total sorting cost.
+
+**Theorem 1.** For $n\ge2$ and $\alpha\ge0$, with constants independent of both parameters,
+
+```math
+B_\alpha(n)\asymp
+\begin{cases}
+ n\left(1+\alpha\log n\min\left\{\log n,\dfrac{1}{1-\alpha}\right\}\right)
+     & 0\le\alpha\le1,\\[6pt]
+ n^\alpha\min\left\{\log n,\dfrac{1}{\alpha-1}\right\}^{2}
+     & 1<\alpha\le2,\\[6pt]
+ 2^\alpha n^2 & \alpha>2.
+\end{cases}
+```
+
+Here $\log=\log_2$ and $1/(1-\alpha)=+\infty$ at $\alpha=1$. The same bounds hold in expectation and, with probability $1-\exp(-\Omega(n))$, for the same uniform random permutation simultaneously for all exponents.
+
+**Consequences for fixed exponents**
+
+| Fixed exponent | Worst-case cost | Matching bounds |
+| --- | --- | --- |
+| $\alpha=0$ | $\Theta(n)$ | Classical, see [Section 5](04-Sorting-by-length-weighted-reversals/paper/main.pdf#page=5) |
+| **$0<\alpha<1$** | **$\Theta_\alpha(n\log n)$** | **This work** |
+| $\alpha=1$ | $\Theta(n\log^2 n)$ | [Kozma (2026)](https://arxiv.org/abs/2611.25842) |
+| $1<\alpha<2$ | $\Theta_\alpha(n^\alpha)$ | [Bender et al. (2008)](https://doi.org/10.1016/j.jcss.2007.08.008) |
+| $\alpha\ge2$ | $\Theta_\alpha(n^2)$ | [Bender et al. (2008)](https://doi.org/10.1016/j.jcss.2007.08.008) |
+
 ### 01 · [Counting optimal solutions to the Tower of Hanoi](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/)
 
 <!-- hanoi-badges -->
@@ -61,6 +100,39 @@ Lean proves both limits on the stage scale and certifies the decimal intervals. 
 For capacity $n$, false-positive probability $\varepsilon=o(1)$ and universe size $u=\omega(n/\varepsilon)$, put $L=\log_2(1/\varepsilon)$. A lifetime budget of $D$ deletions permits $nL+o(n)$ bits exactly when $D=o(n/L)$. The full $n\log_2 e$ excess is necessary for $D=\omega(n/L)$.
 
 Lean proves both bounds of Theorem 1 for arbitrary deletion budgets, including the three asymptotic regimes.
+
+### 03 · [A proof of Defant's conjecture on pop-stack sorting](03-Random-pop-stack-sorting/)
+
+<!-- popstack-badges -->
+[![Lean 4.36.0 verified](https://img.shields.io/badge/Lean_4.36.0-verified-218739)](03-Random-pop-stack-sorting/lean/README.md)
+[![Palomar unregistered](https://img.shields.io/badge/Palomar-unregistered-707070)](docs/POPSTACK_RELEASE.md#palomar)
+[![Hexagon unsubmitted](https://img.shields.io/badge/Hexagon-unsubmitted-707070)](docs/POPSTACK_RELEASE.md#hexagon)
+<!-- /popstack-badges -->
+
+29 December 2026 · [Paper](03-Random-pop-stack-sorting/paper/main.pdf) · [Lean proof](03-Random-pop-stack-sorting/lean/PopStack/Defant.lean#L62) · [Reproduction](03-Random-pop-stack-sorting/#reproduction)
+
+**We prove [Defant’s conjecture](https://arxiv.org/pdf/2003.05935#page=16) on pop-stack sorting.** A uniformly random permutation of $1,\ldots,n$ takes $n-o(n)$ passes on average, asymptotically matching the worst case of $n-1$.
+
+In each pass, cut the current permutation wherever an entry is smaller than the next one. Reverse all the resulting decreasing runs simultaneously. For example, $31542$ takes two passes. The bars mark the cuts before each pass.
+
+```math
+31\mid542 \;\longrightarrow\; 1\mid32\mid4\mid5 \;\longrightarrow\; 12345
+```
+
+Let $T_n$ count the passes until the permutation is first in increasing order, with $T_n=0$ for an already sorted input. We prove
+
+```math
+\lim_{n\to\infty}\frac{\mathbb E[T_n]}{n}=1.
+```
+
+This raises the asymptotic lower bound on the normalized mean from $0.600$ (Bauer and Copenhaver, 2025) to the sharp value $1$.
+
+| Work | Lower bound on $\displaystyle\liminf_{n\to\infty}\frac{\mathbb E[T_n]}{n}$ |
+| --- | :---: |
+| [Defant (2021)](https://arxiv.org/pdf/2003.05935#page=16) | 0.500 |
+| [Lichev (2022)](https://arxiv.org/pdf/2212.09316#page=2) | 0.503 |
+| [Bauer and Copenhaver (2025)](https://doi.org/10.1016/j.ejc.2024.104046) | 0.600 |
+| **This work** | **1** |
 
 ## About this repository
 

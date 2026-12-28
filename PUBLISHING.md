@@ -1,6 +1,6 @@
 # Publishing an algorithmic result
 
-For build, archive, preflight and badge commands, follow the checklist for [Hanoi](docs/HANOI_RELEASE.md) or [approximate membership](docs/AMQ_RELEASE.md).
+For build, archive, preflight and badge commands, follow the checklist for [Hanoi](docs/HANOI_RELEASE.md), [approximate membership](docs/AMQ_RELEASE.md), or [pop-stack sorting](docs/POPSTACK_RELEASE.md).
 
 Give each independently citable result one numbered directory. Its README should answer three questions. What did we learn? Which claims have been checked? How can a reader reproduce those checks?
 
@@ -89,6 +89,8 @@ Record human contributions, the role of AI, tool versions, and the extent of ind
 ## 4. Publish a fixed GitHub revision
 
 Project 05 has a [release checklist for half-selection networks](docs/HALF_SELECTION_RELEASE.md) covering the offline snapshot, Palomar preflight, Hexagon archive and badges.
+
+Project 04 has a [release checklist for length-weighted reversals](docs/REVERSALS_RELEASE.md) covering the offline snapshot, Palomar preflight, Hexagon archive and badges.
 
 Set `p` to the project directory and run these checks from the repository root.
 

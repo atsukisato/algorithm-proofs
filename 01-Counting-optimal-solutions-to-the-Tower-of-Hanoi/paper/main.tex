@@ -783,25 +783,6 @@ $J$, choose $i$ attaining $C_J$ and use $r=iD_{p,k}$ in \eqref{eq:band}.
 Then $\alpha\to0$, so the upper limit is at least $C_J$. Letting
 $J\to\infty$ proves equality and completes Theorem~\ref{thm:main}.\pfend
 
-\step{Formal verification.}
-The Lean theorem \texttt{Hanoi.main\_theorem} proves both limit
-identities on the stage scale and both decimal intervals for the same
-constants. The proof includes the path decompositions, the four initial
-rows and the counting argument. It uses strict rational comparisons
-with $\floor{\lgp P_p(n)}$ normalized by $2^kD_{p,k}2^\alpha$.
-For a rational threshold $a/b$ with $b>0$, the lower-limit test asks
-whether some rational $c/d>a/b$ is exceeded at every offset of every
-sufficiently late stage. The upper-limit test asks whether some such
-$c/d$ is exceeded at some offset in arbitrarily late stages.
-The closed stages cover all disk counts, and each count belongs to
-at most two stages. Rounding changes the ratio by at most $2^{-k}$.
-The uniform expansion above converts the stage scale to $f_p(n)$.
-
-\step{Use of AI.}
-OpenAI Codex drafted most of the manuscript and assisted with the Lean
-formalization and verification. The author has checked and understood
-parts of the argument.
-
 \appendix
 \small
 \numberwithin{equation}{section}
