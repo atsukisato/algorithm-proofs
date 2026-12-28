@@ -1,0 +1,45 @@
+# Release the half-selection paper and Lean proof
+
+[Manuscript](../05-Half-selection-networks/paper/main.pdf) · [Lean proof](../05-Half-selection-networks/lean/HalfSelection/Main.lean) · [Publishing guide](../PUBLISHING.md)
+
+Use the same full Git commit SHA for the paper, proof and preflight. After merging the project, regenerate the files for the exact revision intended for submission.
+
+## Prepare a snapshot
+
+From the repository root in a clean checkout, use Python 3.8 or newer and the [verification tools](../05-Half-selection-networks/#reproduction).
+
+```sh
+rev=$(git rev-parse HEAD)
+./05-Half-selection-networks/verify.sh --full
+python3 scripts/half_selection_release.py prepare --revision "$rev"
+out=".local/half-selection/$rev"
+cmp "$out/preview.pdf" 05-Half-selection-networks/paper/main.pdf
+```
+
+The preparation script reads committed files, rebuilds the PDF from the source in the ZIP and reads the comparison targets from the same commit. The script runs locally and makes no submissions. If the PDFs differ, inspect the differences before uploading. Keep the worksheets, private status links and upload files outside Git.
+
+## Palomar
+
+Review [formalization.yaml](../05-Half-selection-networks/lean/formalization.yaml), [Challenge.lean](../05-Half-selection-networks/lean/Challenge.lean) and the target list in [comparator.json](../05-Half-selection-networks/lean/comparator.json). Check that the network depends only on the even wire count, preserves the input multiset and separates the two halves for every linear order, including ties. Verify that the bound measures the actual comparator count and uses a single absolute constant. Compare the independent statement with `HalfSelection.main_theorem` in [Main.lean](../05-Half-selection-networks/lean/HalfSelection/Main.lean).
+
+1. Confirm that the exact commit is publicly accessible. The [workflow](../.github/workflows/half-selection-palomar.yml) uses read-only repository permissions and pins both references to the same [Palomar pipeline](https://submit.palomar-registry.org/llms.txt).
+2. Once the workflow is on the default branch, a responsible author or maintainer can use **Actions → Half-selection Palomar preflight → Run workflow** on the intended branch and check the maintainer box. For `main`, the equivalent command is `gh workflow run half-selection-palomar.yml --ref main -f maintainer=true`.
+3. During initial branch review, the maintainer `atsukisato` can request the same full check by including `[palomar-preflight]` in the tip commit message and pushing `project/05-half-selection` to the public upstream repository. The marker carries the same author or maintainer declaration as the manual checkbox.
+4. Match the workflow's SHA against `$rev` and look for `status: pass` in the mechanical report. A skipped job gives no result. Registration is a separate step.
+5. When ready, use `$out/palomar.json` in the [submission form](https://submit.palomar-registry.org/). Leave the existing ID blank for a first submission. Authenticate and select your actual relationship. Keep the status link private. Review the automated assessment and [registration terms](https://palomar-registry.org/how-to-submit) before choosing **Register**.
+
+## Hexagon
+
+1. Check the title, abstract, author, classification, suggested disclosure and Lean declarations in `$out/hexagon.md`. Assess your own understanding and review of this version.
+2. Upload only `$out/hexagon.zip` to the [submission form](https://hexagonmath.org/submit). It contains a self-contained `main.tex`. Check the preview against `$out/preview.pdf`, especially the leading coefficient in Theorem 1 and the definition of half selection.
+3. Check the commit link and add the versioned Palomar link when available. Review the [deposit terms](https://hexagonmath.org/about), distribution rights and license. The contributor must decide each responsibility concerning correctness, mathematical interest and citations before submission.
+
+## After publication
+
+Verify each public record against the intended revision. Replace the placeholders with the issued identifiers. Each command updates one service's badge for project 05 in both READMEs.
+
+```sh
+python3 scripts/half_selection_release.py badges --palomar 'PALOMAR-YYYY-MM-DD-NNNNNN' --version 1
+python3 scripts/half_selection_release.py badges --hexagon 'YYMM.NNNNNv1'
+git diff -- README.md 05-Half-selection-networks/README.md
+```

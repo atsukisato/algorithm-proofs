@@ -88,6 +88,8 @@ Record human contributions, the role of AI, tool versions, and the extent of ind
 
 ## 4. Publish a fixed GitHub revision
 
+Project 05 has a [release checklist for half-selection networks](docs/HALF_SELECTION_RELEASE.md) covering the offline snapshot, Palomar preflight, Hexagon archive and badges.
+
 Set `p` to the project directory and run these checks from the repository root.
 
 ```sh

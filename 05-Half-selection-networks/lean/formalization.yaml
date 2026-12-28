@@ -1,0 +1,91 @@
+version: "v0.4"
+project:
+  name: "Half-selection networks with leading coefficient one"
+  description: >-
+    For every even n, one fixed comparator network places the smallest
+    n/2 keys on the left and the largest n/2 on the right, in arbitrary
+    internal order. It uses at most n floor(log₂ n) + Cn comparators
+    for an absolute constant C. Depth is unrestricted.
+  authors: ["Atsuki Sato"]
+  license: "MIT"
+  responsible_maintainers: ["Atsuki Sato"]
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68P10", "68Q25"]
+sources:
+  - title: "Half-selection networks with leading coefficient one"
+    authors: ["Atsuki Sato"]
+    type: "paper"
+    license: "MIT"
+    location: "05-Half-selection-networks/paper/main.tex"
+    relationship: "formalizes"
+    note: "Theorem 1, including the circuit model and correctness for every linear order."
+  - title: "Selection networks"
+    authors: ["Nicholas Pippenger"]
+    type: "paper"
+    id: "https://www.cs.ubc.ca/sites/default/files/tr/1990/TR-90-12.pdf"
+    relationship: "background"
+    note: "Technical Report 90-12, Section 6. Base-two bound and partial classification."
+  - title: "Selection networks"
+    authors: ["Nicholas Pippenger"]
+    type: "paper"
+    id: "https://doi.org/10.1137/0220054"
+    relationship: "background"
+    note: "The online journal abstract displays a different logarithm base."
+  - title: "Selection networks with 8n log₂ n size and O(log n) depth"
+    authors: ["Shuji Jimbo", "Akira Maruoka"]
+    type: "paper"
+    id: "https://doi.org/10.1007/3-540-56279-6_69"
+    relationship: "background"
+    note: "ISAAC 1992. The abstract also gives coefficients strictly above 3/log₂ 3."
+  - title: "A method of constructing selection networks with O(log n) depth"
+    authors: ["Shuji Jimbo", "Akira Maruoka"]
+    type: "paper"
+    id: "https://doi.org/10.1137/S0097539793248329"
+    relationship: "background"
+    note: "Upper bound for any fixed coefficient above 3/log₂ 3 with logarithmic depth."
+related_formalizations: []
+status:
+  scope: >-
+    The comparison target includes the circuit syntax, semantics,
+    comparator count, permutation guarantee and separation for all
+    inputs. The counts concern the solution and its dependencies.
+    The standalone specification has one separate statement placeholder.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI GPT-6"]
+      framework: "Codex"
+      tool_setup: "Lean 4.36.0, Lake, mathlib v4.36.0, leanchecker and con-ron."
+      cost:
+        wall_time: "Not tracked separately"
+        spend_usd: "not tracked"
+        hardware: "Linux workspace"
+      prompting_notes: "Improve the upper bound for exact half selection with unrestricted depth, write the paper and formalize the result."
+  spend_usd: "not tracked"
+  notes: >-
+    Atsuki Sato selected the problem and directed the project. OpenAI Codex
+    developed the argument, prepared the manuscript, wrote the Lean proof
+    and ran the checks.
+fidelity:
+  divergences: >-
+    The paper bounds the minimum size H(n). Lean proves existence of an
+    actual circuit meeting that bound with n = 2h. The statement includes
+    h = 0 and uses Nat.log 2 for the floor of the base-two logarithm.
+    The proof chooses the circuit before the type of keys and the input.
+    The historical table and publication priority are outside the comparison.
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    The target and its definitions matched the standalone specification.
+    The proof passed axiom checks, leanchecker and con-ron replay.
+    No independent human review is claimed.
+alignment:
+  namespace: "HalfSelection"
+  statements:
+    - source: "Theorem 1, Half selection"
+      lean: "HalfSelection.main_theorem"
