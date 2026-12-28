@@ -1,0 +1,453 @@
+% Compile with pdfLaTeX. The bibliography is embedded.
+\documentclass[a4paper,11pt]{article}
+% Keep repeated builds with the same pdfTeX installation byte-identical.
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,microtype,booktabs,mathtools}
+\usepackage[margin=26mm,top=26mm,bottom=25mm,footskip=13mm]{geometry}
+\usepackage[table]{xcolor}
+\definecolor{ink}{RGB}{21,59,89}
+\usepackage[unicode,colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Half-selection networks with leading coefficient one},pdfauthor={Atsuki Sato}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Half-selection networks with leading coefficient one}
+\fancyhead[R]{\small\sffamily\color{ink}\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.5pt}
+\newtheoremstyle{result}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{ink}}{.}{0.6em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\linespread{1.075}
+
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{ink}Half-selection networks with leading coefficient one\par}
+  \vspace{0.5em}{\large Atsuki Sato\par}
+\end{center}
+\begin{abstract}
+We prove that $n\log_2 n+O(n)$ comparators suffice to separate the largest
+$n/2$ keys from the smallest $n/2$ keys for every even $n$.
+Jimbo and Maruoka obtained $c n\log_2 n+O_c(n)$ for every fixed
+$c>3/\log_2 3$, with logarithmic depth. We consider size alone.
+The key step is a network on $N$ wires that, on inputs with few ones,
+guarantees zeros at $k\ge N/2$ fixed outputs using at most
+$k\log_2 N+O(N)$ comparators. The dependence on $k$ allows us to
+apply the same construction recursively to the remaining wires.
+\end{abstract}
+
+\noindent{\sffamily\bfseries Problem setting.}\quad
+A comparator replaces two keys by their minimum and maximum on designated
+wires. A network fixes every comparison and every wire connection before
+seeing the input. For $n=2N$, the goal is to put the smallest $N$ keys on
+the left and the largest $N$ on the right. For example, a valid output is
+\[
+  (4,1,3,6,2,5)\quad\longmapsto\quad
+  (\underbrace{2,1,3}_{\text{left}}\mid\underbrace{6,4,5}_{\text{right}}).
+\]
+Each left key must be at most every right key. Ties are allowed, and
+the order within either half is immaterial. Let $H(n)$ be the minimum
+number of comparators in a network that succeeds on every input.
+Fixed permutations of wires are free. We impose no depth restriction.
+
+\begin{theorem}[Half selection]\label{main}
+There is an absolute constant $C$ such that, for every even $n\ge2$,
+\[
+  \boxed{\displaystyle H(n)\le n\lfloor\log_2 n\rfloor+Cn.}
+\]
+The same network for a given $n$ works over every linearly ordered set.
+\end{theorem}
+
+\noindent{\sffamily\bfseries Leading coefficients.}\quad
+The table compares upper bounds for this problem, also called
+\emph{classification}. We write $\lg=\log_2$ throughout.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Size bound & Coefficient of $n\lg n$\\
+\midrule
+Pippenger (1990) \cite{tr} & $(2+o(1))n\lg n$ & $2$\\
+Jimbo and Maruoka (1992, 1996) \cite{isaac,jm} & $c n\lg n+O_c(n)$ & any fixed $c>3/\lg 3$\\
+\rowcolor{ink!7}
+\textbf{This work} & $\boldsymbol{n\lg n+O(n)}$ & $\boldsymbol{1}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The threshold $3/\lg 3$ is approximately $1.89279$. In the second row
+the linear term may depend on the chosen $c$. The last row achieves
+$c=1$ with a linear remainder. The first row uses Section~6 of the
+technical report \cite{tr}, as discussed in Section~\ref{intro}.
+
+\newpage
+\section{Introduction}\label{intro}
+The challenge in half selection is to eliminate the last few misplaced
+keys without paying for a full sort. A linear number of comparisons can
+make each half almost correct. To finish the job, we will identify many
+output positions whose contents are guaranteed to be on the correct side.
+These positions can be specified before the network runs.
+
+Pippenger \cite{tr} used partial classification followed by recursion on
+the undecided outputs. For $k$ outputs certified on each side, his
+partial classifier uses at most $(4+\varepsilon)k\lg k$ comparisons
+for each fixed $\varepsilon>0$ at sufficiently large widths.
+This gives the base-two coefficient $2$ in the first row on page~1.%
+\footnote{The online journal abstract \cite{journal} displays $2n\log_e n$.
+We use the bound proved in the technical report \cite{tr}, also quoted
+in this form by Jimbo and Maruoka \cite{jm}.}
+Jimbo and Maruoka \cite{isaac,jm} reduced the coefficient to any fixed
+$c>3/\lg 3$. The journal version also gives depth $O(\lg n)$.
+
+We keep the recursion and change how the partial classifier works.
+On $2N$ wires it will cost $2k\lg N+O(N)$ comparisons to certify $k\ge N/2$
+outputs on each side. We use a finite probabilistic argument to choose
+the wiring. Finding it efficiently is a separate question.
+
+\paragraph{Balanced inputs suffice.}
+Call a binary input of length $2N$ balanced if it contains $N$ ones.
+It suffices to put all the zeros on the left on every balanced input.
+Indeed, suppose some left output exceeds some right output $a$.
+Replacing each key $z$ by $\mathbf{1}_{z>a}$ commutes with every comparator
+and gives a left one and a right zero. If the binary input has at most
+$N$ ones, raise some zeros to ones to balance it. Monotonicity preserves
+the left one. If it has more than $N$ ones, lower some ones to zeros.
+The right zero persists. Either case contradicts correctness on balanced
+inputs. Comparators preserve the multiset of keys, so this argument
+also covers ties.
+
+\begin{lemma}[Sparse compaction]\label{compact}
+There is an integer $L\ge 2$ such that for every $N\ge1$ there are an
+integer $N/2\le k\le N$ and a network on $N$ wires of size at most
+\[
+                 kK+N,\qquad K=\lfloor\lg N\rfloor+1,
+\]
+whose first $k$ outputs are zero whenever the input has at most $N/L$ ones.
+\end{lemma}
+
+\noindent The important feature is the factor $k$. Suppose, for example,
+that we certify exactly half the outputs at every recursive call.
+Charging all $N$ wires for $\lg N$ levels at each call would yield a
+geometric sum with leading coefficient two. Charging only the $k$
+certified wires gives coefficient one, provided the work already done
+on the other wires totals only $O(N)$ at this call.
+
+\paragraph{How we obtain the factor $k$.}
+We group active wires into packets and count packets containing a one.
+A stage with $m$ active wires uses at most $mj$ comparators. Its goal
+is to reduce the occupancy bound by a factor close to $2^j$.
+A local comparison tree supplies a certificate of $2^j$ distinct input
+ones for each retained one. We permute the wires so that
+certificates from too many distinct blocks cannot all fit inside
+the allowed number of old packets. We choose the stages so that
+the rounding of the packet counts and the cost of wires leaving early
+both fit within the linear remainder.
+
+\newpage
+\section{From sparse compaction to half selection}\label{reduction}
+
+\begin{lemma}[Initial comparisons]\label{initial}
+For integers $L\ge2$ and $N\ge1$, there is a sequence of $a=3L^2$
+perfect matchings between the two halves, with repetitions allowed,
+such that comparing along them, with minima sent left,
+leaves at most $N/L$ ones on the left and $N/L$ zeros on the right
+on every balanced input.
+\end{lemma}
+\begin{proof}
+Choose the matchings independently and uniformly. Fix sets $A$ on the
+left and $B$ on the right, each of size greater than $N/L$. In one
+matching, expose the partners of $A$ without replacement. After each
+miss the fraction of remaining partners in $B$ can only increase.
+The probability that all matchings miss $A\times B$ is therefore at most
+\[
+ (1-|B|/N)^{a|A|}\le (1-1/L)^{3LN}\le 2^{-3N}.
+\]
+There are at most $4^N$ pairs of sets. Fix a family that misses none.
+Compare along the union of its edges in any fixed order, using at most
+$aN$ comparators. Repeated edges may be omitted.
+
+Now take $A$ to be the final positions of the left ones and $B$ those
+of the right zeros. These sets have equal size by balance. Left bits
+can only decrease and right bits can only increase. Thus every position
+in $A$ held a one throughout, and every position in $B$ held a zero
+throughout. No comparison joined the two sets, so their size is at most
+$N/L$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main} assuming Lemma~\ref{compact}]
+Fix $L$ from Lemma~\ref{compact} and apply Lemma~\ref{initial}. Use the
+compactor on the left and its dual on the right, interchanging the two
+output directions of each comparator. On binary inputs this dual computes
+the complement of the compactor applied to complemented bits.
+We obtain $k$ fixed zeros on the left and $k$ fixed ones on the right.
+The other $2(N-k)$ wires contain exactly $N-k$ ones. Recursively separate
+them, leaving the $2k$ fixed outputs untouched. The widths of all calls
+depend only on $N$ and the chosen networks.
+
+Writing $S(2N)$ for the resulting size, we have $S(0)=0$ and
+\[
+ S(2N)\le aN+2(kK+N)+S(2(N-k)).
+\]
+Since $K=\lfloor\lg(2N)\rfloor$, every logarithmic charge in a smaller
+call is at most $K$ per certified wire. With $C=a+3$, induction gives
+\begin{align*}
+ S(2N)&\le (a+2)N+2kK+2(N-k)(K+C)\\
+       &\le 2N(K+C),
+\end{align*}
+where $2k\ge N$. The empty call contributes zero. The balanced-input
+argument in Section~\ref{intro} proves the claim for arbitrary keys.
+\end{proof}
+
+\noindent It remains to prove Lemma~\ref{compact}. In that construction,
+a wire \emph{set aside} at any stage remains a physical output. It belongs
+to the smaller recursive call above. Only the wires still active at the end
+of the compactor are certified. The constants are large. For example,
+the choices in Section~\ref{schedule} give $C=3L^2+3$ with
+$L=1025\cdot 2^{64\cdot 1025^3}$. The gain is asymptotic.
+
+\newpage
+\section{A block with short certificates}\label{blocksection}
+On bits, a comparator sends the AND of its inputs to the low output and
+their OR to the high output. A one at the low output requires two input
+ones. Repeating this observation $j$ times can force $2^j$ input ones.
+The high outputs are useful too. We continue processing them, but limit
+the number of successive high branches to control how many ways a one
+can arise.
+
+\begin{lemma}[Local block]\label{block}
+For positive integers $j,t$, put $B=2^{4j}$ and $q=2^j$.
+There is a network of size at most $Bj$ on $B$ wires, with $b$ designated
+outputs set aside and a family $\mathcal C$ of $q$-element sets of input
+positions, such that
+\[
+ b\le 11^j+B(4j+1)2^{-t},
+ \qquad |\mathcal C|\le 2^{4j+2tq}.
+\]
+If any retained output is one, then all positions of some
+$S\in\mathcal C$ carry input ones.
+\end{lemma}
+
+\begin{proof}
+Start with one bundle of $B$ wires. Split a bundle by comparing disjoint
+pairs and grouping the low outputs into one child and the high outputs
+into the other. Each child has half the parent's width. Apply the following
+rules separately to each branch, starting at depth zero.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item Set the bundle aside if the branch reaches depth $4j$ or takes
+      $t$ consecutive high steps.
+\item Otherwise retain the bundle if the branch has taken $j$ low steps.
+\item In all other cases split the bundle again.
+\end{itemize}
+The rules depend only on the branch. Every split costs the width of
+its low child. Counting the final output positions below each low child
+charges each position at most $j$ times, so the total cost is at most $Bj$.
+
+\paragraph{Outputs set aside.}
+Extend each stopped branch to depth $4j$ for counting purposes. A bundle
+at depth $d$ accounts for $2^{4j-d}$ binary words, exactly its width.
+A word from a bundle set aside either has a run of $t$ high steps or has
+at most $j$ low steps. At most $4jB2^{-t}$ words have such a run, by
+counting its possible starting positions. The second count is at most
+\[
+  \sum_{i=0}^{j}\binom{4j}{i}
+    \le 2^j(1+1/2)^{4j}=(81/8)^j\le 11^j.
+\]
+
+\paragraph{Certificates.}
+Trace a retained one backwards. At a low step take both parents of
+every traced position. At a high step choose one parent carrying a one.
+At each level the traced positions belong to a single child bundle,
+so they come from disjoint pairs. Their number doubles at each low step
+and ends at exactly $q$. Between doublings, including the two ends,
+each traced position needs at most $t$ binary choices.
+The total is at most $t(1+2+\cdots+2^j)<2tq$.
+The output position uses $4j$ bits. Taking all possible traces, with
+choices read in a fixed order and padded to length $2tq$, proves the bound.
+\end{proof}
+
+\newpage
+\section{Arranging the blocks}\label{schedule}
+We now build the compactor for a fixed width $N$. A \emph{packet} is a
+group of active wires of a common width $D$. It is \emph{occupied} if at
+least one of its bits is one. The point of counting packets is that one
+certificate suffices to account for an occupied packet, regardless of
+how many of its outputs are one.
+
+\paragraph{Schedule.}
+We use the absolute constants and levels
+\[
+ T=1024,\qquad X_t=64t^3,\qquad L=(T+1)2^{X_{T+1}}.
+\]
+Recall $K=\lfloor\lg N\rfloor+1$. When $K<X_{T+1}$ we have $N<L$,
+so the identity network certifies all $N$ outputs. Otherwise start at
+$t=T$. A stage starts at $x=X_t$ with $X_{t+1}\le K$ and uses the increment
+\[
+ j=\begin{cases}
+ X_{t+1}-x & \text{if } X_{t+2}\le K,\\
+ K-x & \text{otherwise}.
+ \end{cases}
+\]
+In the first case continue at $t+1$. In the second case stop after this
+stage. This choice absorbs any short final increment into the preceding
+one. In particular $X_{t+1}\le x+j\le X_{t+2}$, and
+\begin{equation}\label{range}
+ 192t^2\le j\le2048t^2,\qquad 8192t^2+5j+2\le q=2^j.
+\end{equation}
+The first two bounds follow by expanding the cubes. For the last one,
+use $2^j\ge128j$ for $j\ge15$.
+
+\paragraph{Invariant.}
+At the start of a stage there are $P$ packets of $D$ wires each, with
+$m=PD$ active wires. We require
+\begin{equation}\label{width}
+  N/2+N/t\le m\le N,\qquad D\le 2^{8192t^2}.
+\end{equation}
+We allow at most $V(t,x)$ occupied packets, where
+\[
+ V(t,x)=\left\lfloor\frac{Nt}{(t+1)2^x}\right\rfloor .
+\]
+Initially $P=N$ and $D=1$. The allowed input weight $\lfloor N/L\rfloor$
+is at most $V(T,X_T)$. At the end we will have $V(t+1,K)=0$ since
+$N<2^K$. The factor $t/(t+1)$ gives a little slack at every step while
+keeping the final exponent exactly $K$.
+
+\paragraph{One stage.}
+Permute the active wires into $R=\lfloor m/B\rfloor$ full blocks of
+$B=2^{4j}$ wires and set aside any remainder. Apply Lemma~\ref{block}
+to each block. Its $E=B-b$ retained outputs form one new packet.
+The new width $m'=RE$ is at most $m$, the cost is at most $mj$, and
+$E\le B\le 2^{8192(t+1)^2}$ by \eqref{range}. We next choose the
+permutation to preserve the occupancy bound. Section~\ref{loss} checks
+the remaining width and the total cost.
+
+\newpage
+\section{A single permutation for all inputs}\label{permutation}
+
+\begin{lemma}[Occupancy after one stage]\label{shuffle}
+Under \eqref{range} and \eqref{width}, the stage of Section~\ref{schedule}
+admits a fixed permutation that maps every input with at most
+$v=V(t,x)$ occupied packets to an output with at most $V(t+1,x+j)$
+occupied new packets.
+\end{lemma}
+\begin{proof}
+Put $u=V(t+1,x+j)+1$. We want to rule out $u$ occupied new packets.
+First note that the old packets are very sparse. Indeed,
+\begin{equation}\label{sparse}
+ z=\frac vP\le\frac{N}{2^xP}\le 2D\,2^{-64t^3}\le 2^{-32t^3},
+\end{equation}
+using $N\le 2PD$, the bound on $D$ and $t\ge1024$. In particular
+$v\le P$. The cases $v=0$ and $u>R$ are immediate, so suppose $v>0$
+and $u\le R$.
+
+Choose a uniform random permutation of the $m$ active wires.
+If there is a failing input, choose $u$ occupied new packets, one
+certificate from each of their blocks, and a set of exactly $v$ old
+packets covering all input ones. For any such choices, the $qu$ distinct
+certificate positions must have their preimages among the $vD$ wires of
+the chosen old packets. Sampling without replacement gives probability
+at most $(vD/m)^{qu}$. A union bound over the choices gives
+\begin{equation}\label{union}
+ \Pr[\text{some input fails}]
+ \le \binom Ru |\mathcal C|^u \binom Pv z^{qu}.
+\end{equation}
+Thus the argument covers all contents of the old packets at once.
+
+To estimate \eqref{union}, we use both floors in the direction that
+helps us. From $v\le Nt/((t+1)2^x)$ and
+$u>N(t+1)/((t+2)2^{x+j})$ we get
+\[
+ v(t+1)^2\le uq\,t(t+2),\qquad
+ e:=qu-u-v\ge \frac{qu}{(t+1)^2}-u\ge\frac{qu}{4t^2}.
+\]
+The last inequality uses $q\ge2(t+1)^2$ and $(t+1)^2\le2t^2$.
+This positive exponent is what remains after paying for both binomial
+coefficients. Indeed, $\binom ab\le(4a/b)^b$ for $1\le b\le a$
+by the binomial theorem applied to $(1+b/a)^a\le\exp(b)$.
+Since $R\le PD$ and $v\le qu$, we have $(4R/u)z\le4Dq$. Consequently
+\begin{align*}
+ \binom Ru|\mathcal C|^u\binom Pv z^{qu}
+ &\le (4Dq|\mathcal C|)^u\,4^v\,z^e\\
+ &\le 2^{(2t+3)qu-32t^3e}
+ \le 2^{(3-6t)qu}<1 .
+\end{align*}
+Here $4Dq|\mathcal C|\le 2^{2+8192t^2+5j+2tq}\le 2^{(2t+1)q}$
+by Lemma~\ref{block} and \eqref{range}, and $2v\le2qu$.
+We can therefore fix a permutation for which no input fails.
+\end{proof}
+
+\newpage
+\section{The cost of wires set aside}\label{loss}
+The preceding argument bounds the number of occupied packets, independently
+of how many wires we retain. We now show that most wires remain active,
+and that the comparisons spent on those leaving early have small total cost.
+
+\begin{lemma}[Loss per stage]\label{discard}
+If $\ell=m-m'$ wires are set aside at the stage starting at $x=X_t$, then
+\[
+             \ell(x+j+1)\le \frac{N}{t(t+1)} .
+\]
+\end{lemma}
+\begin{proof}
+The incomplete block costs fewer than $B$ wires, and the full blocks
+set aside $Rb$ wires. Since $4j+t\le X_t\le K-1$ by \eqref{range} and
+$t\ge1024$, we have $B2^t\le N$. Also $11^j2^t\le B$ since $j\ge2t$
+and $2\cdot 11^2\le16^2$. By Lemma~\ref{block} and $RB\le N$,
+\[
+ \ell 2^t\le B2^t+R\bigl(11^j2^t+B(4j+1)\bigr)\le N(4j+3).
+\]
+Now $4j+3\le 2^{14}t^2$, $x+j+1\le 2^{12}t^3$ and $t(t+1)\le2t^2$.
+Their product is at most $2^{27}t^7\le 2^t$. The last inequality holds
+at $1024$ and persists because $(1+1/t)^7<2$. This proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{compact}]
+Section~\ref{schedule} settled the identity case. Assume $K\ge X_{T+1}$
+and use the given schedule, fixing each permutation by
+Lemma~\ref{shuffle}. The initial width satisfies \eqref{width}. At every
+stage Lemma~\ref{discard} gives
+\[
+ m'\ge N/2+N/t-N/(t(t+1))=N/2+N/(t+1),
+\]
+which maintains the width condition. At exponent $K$ there are no
+occupied packets. The final $k$ active wires are all zero and $k\ge N/2$.
+
+For the size, write $m_t$ and $j_t$ for the active width and increment
+at stage $t$, and $\ell_t$ for its loss. The stage costs at most $m_t j_t$.
+Each final wire contributes $K-X_T$ to the sum of these bounds, and a
+wire set aside at stage $t$ contributes $X_t+j_t-X_T$. Hence
+\[
+ \sum_t m_t j_t
+ \le kK+\sum_t\ell_t(X_t+j_t+1)
+ \le kK+N\sum_{t=T}^\infty\frac1{t(t+1)}
+ = kK+N/T.
+\]
+This proves the claimed bound and completes the proof of Theorem~\ref{main}.
+\end{proof}
+
+\begin{thebibliography}{9}\small
+\bibitem{tr} N.~Pippenger.
+\href{https://www.cs.ubc.ca/sites/default/files/tr/1990/TR-90-12.pdf}{Selection networks}.
+Technical Report 90-12, University of British Columbia, 1990, Section~6.
+\bibitem{journal} N.~Pippenger.
+\href{https://doi.org/10.1137/0220054}{Selection networks}.
+\emph{SIAM J. Comput.} 20(5), 878--887, 1991.
+\bibitem{isaac} S.~Jimbo and A.~Maruoka.
+\href{https://doi.org/10.1007/3-540-56279-6_69}{Selection networks with
+$8n\log_2 n$ size and $O(\log n)$ depth}. In \emph{ISAAC}, 165--174, 1992.
+\bibitem{jm} S.~Jimbo and A.~Maruoka.
+\href{https://doi.org/10.1137/S0097539793248329}{A method of constructing
+selection networks with $O(\log n)$ depth}.
+\emph{SIAM J. Comput.} 25(4), 709--739, 1996.
+\end{thebibliography}
+\end{document}
