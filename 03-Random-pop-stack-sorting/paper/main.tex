@@ -409,15 +409,6 @@ It uses the finite median height recursion and a grid of spacing $b^2$. Sampling
 
 For $1\le r\le R$, transposing two input positions changes $U_r$ by at most $228R+216$. To see why such a bound can hold even for arbitrarily long initial runs, trace separated discrepancies in the descent bits back to row one. Each ancestor there is an ascent in the initial row. In an unchanged part of the input, two sufficiently distant such ascents delimit a common first-pass output. They preclude a third discrepancy sufficiently far inside. Counting the neighborhoods of the two changed positions and of the outermost discrepancies gives a bound linear in $R$. The formal proof derives exponential concentration by successive averaging over uniform swaps. This estimate is uniform over the bounded choices of the reference time.
 
-\section*{Formal verification and contributions}
-Theorem~\ref{main}, including both exponential bounds and both modes of convergence, is formalized in Lean~4.36.0 with mathlib. The starting point is a list scan that reverses decreasing runs. The formal proof verifies that the first hitting time of the sorted list is well defined and at most $n-1$. It uses the finite criterion of Theorem~\ref{pivotcriterion} and derives the required pivot estimate by ranking finite restrictions of an independent two-sided sequence.
-
-For the contradiction in Section~\ref{sec:two}, the formal proof uses the fourth-moment argument with $N=m^{160}$. The two window lengths are $m^{112}$ and $m^{72}$, with widths $m^{-96}$ and $m^{-64}$, respectively. We take $K=m$ and $k=m^3$. The mean counts per slice are $m^{13}$ and $m^5$. These choices allow the local estimates to be proved with polynomially many tests and an exponentially small failure probability in $m$. After normalization the formal bounds give $5/64\le\E B\le240/m$ for all sufficiently large $m$, a contradiction.
-
-The formalization also proves Theorem~\ref{infinite}. For its speed estimate it applies finite permutation concentration to ranked windows whose length grows linearly in time. The reference row can vary with the window size within a fixed finite range. A summable failure bound and the Borel--Cantelli lemma supply the almost sure estimate used in Section~\ref{sec:gap}.
-
-Atsuki Sato selected the problem and directed the project. OpenAI Codex developed the argument, prepared the manuscript and Lean sources, and ran the checks. This work has not undergone independent human review.
-
 \begin{thebibliography}{9}
 \bibitem{bc} M. Bauer and K. Copenhaver. A new lower bound for deterministic pop-stack-sorting. \emph{European Journal of Combinatorics} 124 (2025), \href{https://doi.org/10.1016/j.ejc.2024.104046}{104046}. \href{https://arxiv.org/abs/2307.08188}{arXiv:2307.08188}.
 \bibitem{defant} C. Defant. Fertility monotonicity and average complexity of the stack-sorting map. \emph{European Journal of Combinatorics} 93 (2021), \href{https://doi.org/10.1016/j.ejc.2020.103276}{103276}. \href{https://arxiv.org/abs/2003.05935}{arXiv:2003.05935}.
