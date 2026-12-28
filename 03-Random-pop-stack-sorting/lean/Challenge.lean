@@ -5,7 +5,7 @@ public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! Independent finite specification for Comparator. This module is
-excluded from the proof build. The two target statements alone are admitted. -/
+excluded from the proof build. The three target statements alone are admitted. -/
 @[expose] public section
 namespace PopStack
 open Filter Topology Finset
@@ -39,21 +39,6 @@ noncomputable def fastFraction (n : ℕ) (ε : ℝ) : ℝ :=
 noncomputable def normalizedMean (n : ℕ) : ℝ :=
   (∑ π : Perms n, passes π : ℕ) / ((Fintype.card (Perms n) : ℝ) * n)
 
-def desc (xs : List ℕ) (i : ℤ) : Prop :=
-  0 ≤ i ∧ ∃ a b, xs[i.toNat]? = some a ∧ xs[i.toNat + 1]? = some b ∧ b < a
-
-def cuts (n : ℕ) : Finset ℤ := (range (n - 1)).image fun i : ℕ => (i : ℤ)
-
-noncomputable def pivotCuts (d : ℤ → Prop) (J : Finset ℤ) : Finset ℤ :=
-  J.filter fun b => d (b - 1) ∧ d b
-
-noncomputable def pivotTotal (n r : ℕ) : ℕ :=
-  ∑ π : Perms n, (pivotCuts (desc (row (input π) r)) (cuts n)).card
-
-def SparsePivots : Prop :=
-  ∀ c : ℕ, 0 < c → ∀ᶠ r : ℕ in atTop, ∀ᶠ n : ℕ in atTop,
-    c * pivotTotal n r ≤ Fintype.card (Perms n) * n
-
 theorem finite_bounds :
     (∀ n, ∀ π : Equiv.Perm (Fin n),
       IsLeast {t : ℕ | row (input π) t = List.range n} (passes π) ∧ passes π ≤ n-1) ∧
@@ -61,11 +46,19 @@ theorem finite_bounds :
       ∀ᶠ n : ℕ in atTop, Real.exp (-C*n) ≤ fastFraction n ε) := by
   sorry
 
-theorem pivot_criterion (hp : SparsePivots) :
+theorem main_theorem :
     Tendsto normalizedMean atTop (𝓝 1) ∧
     (∀ ε : ℝ, 0 < ε → ε < 1 → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
       ∀ᶠ n : ℕ in atTop, Real.exp (-C*n) ≤ fastFraction n ε ∧
         fastFraction n ε ≤ Real.exp (-c*n)) := by
+  sorry
+
+theorem convergence :
+    (∀ ε : ℝ, 0 < ε → Tendsto (fun n : ℕ =>
+      ((univ.filter fun π : Perms n => ε ≤ |(passes π : ℝ)/n-1|).card : ℝ) /
+        Fintype.card (Perms n)) atTop (𝓝 0)) ∧
+    (∀ p : ℝ, 1 ≤ p → Tendsto (fun n : ℕ =>
+      (∑ π : Perms n, |(passes π : ℝ)/n-1| ^ p) / Fintype.card (Perms n)) atTop (𝓝 0)) := by
   sorry
 
 end PopStack

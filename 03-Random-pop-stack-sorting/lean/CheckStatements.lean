@@ -43,9 +43,9 @@ public def main : IO Unit := do
   let thms := (← field (α := Array String) cfg "theorem_names").map String.toName
   let holes : Array String ← field cfg "definition_names"
   let axioms := (← field (α := Array String) cfg "permitted_axioms").map String.toName
-  unless ch == "Challenge" && sol == "PopStack.Main" &&
-      thms == #[`PopStack.finite_bounds, `PopStack.pivot_criterion] && holes.isEmpty do
-    throw <| IO.userError "Expected PopStack.finite_bounds, PopStack.pivot_criterion and no definition holes"
+  unless ch == "Challenge" && sol == "PopStack.Defant" &&
+      thms == #[`PopStack.finite_bounds, `PopStack.main_theorem, `PopStack.convergence] && holes.isEmpty do
+    throw <| IO.userError "Expected PopStack.finite_bounds, PopStack.main_theorem, PopStack.convergence and no definition holes"
   unless axioms == #[``propext, ``Classical.choice, ``Quot.sound] do
     throw <| IO.userError "Unexpected list of permitted axioms"
   -- The primitive targets used by Lean 4.36.0 in Lake.CLI.Check.
@@ -62,9 +62,9 @@ public def main : IO Unit := do
     let s ← readExport fs
     IO.ofExcept (Lake.Check.compareAt c s (thms ++ axioms) #[] primitives)
     IO.ofExcept (Lake.Check.checkAxioms s thms #[] axioms)
-    IO.println "Both PopStack statements and their definitions match the standalone specification."
+    IO.println "All three PopStack statements and their definitions match the standalone specification."
     IO.println "Replaying the solution with leanchecker."
     replay "leanchecker" #["--silent", "--from-export", fs.toString]
     IO.println "Replaying the solution with con-ron."
     replay "con-ron" #["--verified", "--jobs=1", "--progress=1000", fs.toString]
-    IO.println "PopStack.finite_bounds and PopStack.pivot_criterion passed Lean and con-ron replay."
+    IO.println "All three PopStack statements passed Lean and con-ron replay."
