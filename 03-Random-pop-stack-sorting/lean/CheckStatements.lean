@@ -43,7 +43,7 @@ public def main : IO Unit := do
   let thms := (← field (α := Array String) cfg "theorem_names").map String.toName
   let holes : Array String ← field cfg "definition_names"
   let axioms := (← field (α := Array String) cfg "permitted_axioms").map String.toName
-  unless ch == "Challenge" && sol == "PopStack.Defant" &&
+  unless ch == "Challenge" && sol == "PopStack.Infinite" &&
       thms == #[`PopStack.finite_bounds, `PopStack.main_theorem, `PopStack.convergence] && holes.isEmpty do
     throw <| IO.userError "Expected PopStack.finite_bounds, PopStack.main_theorem, PopStack.convergence and no definition holes"
   unless axioms == #[``propext, ``Classical.choice, ``Quot.sound] do
@@ -57,14 +57,17 @@ public def main : IO Unit := do
   IO.FS.withTempFile fun hc fc => IO.FS.withTempFile fun hs fs => do
     IO.println "Exporting the standalone specification and the solution."
     exportTo ch targets hc
-    exportTo sol targets hs
+    -- Include Theorem 2 in the local kernel replay. The three finite
+    -- statements above are the independent comparison targets.
+    let replayNames := thms.push `PopStack.IID.infinite_motion
+    exportTo sol (targets.push `PopStack.IID.infinite_motion) hs
     let c ← readExport fc
     let s ← readExport fs
     IO.ofExcept (Lake.Check.compareAt c s (thms ++ axioms) #[] primitives)
-    IO.ofExcept (Lake.Check.checkAxioms s thms #[] axioms)
+    IO.ofExcept (Lake.Check.checkAxioms s replayNames #[] axioms)
     IO.println "All three PopStack statements and their definitions match the standalone specification."
     IO.println "Replaying the solution with leanchecker."
     replay "leanchecker" #["--silent", "--from-export", fs.toString]
     IO.println "Replaying the solution with con-ron."
     replay "con-ron" #["--verified", "--jobs=1", "--progress=1000", fs.toString]
-    IO.println "All three PopStack statements passed Lean and con-ron replay."
+    IO.println "The three finite statements and infinite motion passed Lean and con-ron replay."

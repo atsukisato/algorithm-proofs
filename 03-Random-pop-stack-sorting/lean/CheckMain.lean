@@ -23,6 +23,8 @@ example : row [2,0,1] 2 = [0,1,2] := by decide
 #check finite_bounds
 #check main_theorem
 #check convergence
+#check IID.infinite_motion
+#print axioms IID.infinite_motion
 #print axioms main_theorem
 #print axioms convergence
 #print axioms finite_bounds
@@ -30,7 +32,8 @@ example : row [2,0,1] 2 = [0,1,2] := by decide
 
 open Lean in
 run_cmd do
-  for decl in [``main_theorem, ``convergence, ``defant_conjecture, ``sparse_pivots,
+  for decl in [``main_theorem, ``convergence, ``defant_conjecture, ``IID.infinite_motion,
+      ``IID.shortfall_diverges, ``IID.no_permanent_site, ``sparse_pivots,
       ``finite_bounds, ``pivot_criterion, ``total_bound, ``sparse_of_pivots,
       ``Holes.average_holes, ``score_swap, ``early_bound, ``finite_displacement,
       ``crossing_count, ``slicing_bound, ``fluctuation_bound, ``stationary_window_impossible,

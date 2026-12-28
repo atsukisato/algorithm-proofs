@@ -193,7 +193,7 @@ private theorem segment_meas (n : ℕ) (o : ℤ) : Measurable (segment n o) := b
   unfold segment
   fun_prop
 
-private theorem segment_mass (n : ℕ) (o : ℤ) (π : Perms n) :
+theorem segment_mass (n : ℕ) (o : ℤ) (π : Perms n) :
     (productLaw ℤ).real {u | tupleRank (segment n o u) = π} =
       1 / (Fintype.card (Perms n) : ℝ) := by
   have hinj : Function.Injective (fun j : Fin n => (j.val : ℤ) - o) := by
@@ -257,10 +257,10 @@ theorem joint (n : ℕ) (π : Perms n) (i : ℤ) (hi : 0 ≤ i) (hi' : i < (n : 
   rw [rectangle, μ, measureReal_prod_prod, mark_mass _ _ hi hi', segment_mass]
   ring
 
-private def expand (v : Fin n → ℝ) (i : ℕ) : ℝ :=
+def expand (v : Fin n → ℝ) (i : ℕ) : ℝ :=
   if h : i < n then v (Tuple.sort v ⟨i,h⟩) else (i:ℝ)+1
 
-private theorem expand_strict {v : Fin n → ℝ} (hv : Function.Injective v)
+theorem expand_strict {v : Fin n → ℝ} (hv : Function.Injective v)
     (hu : ∀ i, v i < 1) : StrictMono (expand v) := by
   intro i j hij
   unfold expand
@@ -277,7 +277,7 @@ private theorem expand_strict {v : Fin n → ℝ} (hv : Function.Injective v)
     rw [dite_eq_right (show ¬ j < n by omega)]
     exact add_lt_add_left (by exact_mod_cast hij) _
 
-private theorem expand_rank (v : Fin n → ℝ) (i : Fin n) :
+theorem expand_rank (v : Fin n → ℝ) (i : Fin n) :
     expand v (tupleRank v i).val = v i := by
   simp [expand, tupleRank]
 

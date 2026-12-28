@@ -1,6 +1,6 @@
 {
   "challenge_module": "Challenge",
-  "solution_module": "PopStack.Defant",
+  "solution_module": "PopStack.Infinite",
   "theorem_names": ["PopStack.finite_bounds", "PopStack.main_theorem", "PopStack.convergence"],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]

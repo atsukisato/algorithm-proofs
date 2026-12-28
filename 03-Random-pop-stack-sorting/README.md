@@ -26,6 +26,15 @@ Consequently $T_n/n$ converges to one in probability and in every finite $L^p$ w
 \boxed{\displaystyle\lim_{n\to\infty}\frac{\mathbb E T_n}{n}=1.}
 ```
 
+## Results and verification
+
+| Claim | Scope | Lean declaration |
+| --- | --- | --- |
+| Mean limit and exponential bounds | Uniform permutations, fixed fractional saving | [main_theorem](lean/PopStack/Defant.lean) |
+| Convergence in probability and in mean power | Every fixed finite real $p\ge1$ | [convergence](lean/PopStack/Defant.lean) |
+| Eventual direction and unit speed | All labels simultaneously on the independent two-sided line | [IID.infinite_motion](lean/PopStack/Infinite.lean) |
+| Finite criterion | Vanishing expected density of decreasing triples at late fixed times | [pivot_criterion](lean/PopStack/Main.lean) |
+
 ## Proof
 
 After the first pass an entry can move two places in a single step only by participating in a decreasing triple. The number of times such jumps can increase its displacement beyond unit speed is bounded by the number of parity changes in the ordered list of earlier descents.
@@ -43,7 +52,7 @@ Run these commands in this directory with Git, elan and the pinned Lean toolchai
 ./verify.sh --full
 ```
 
-The first command builds the proofs and audits their dependencies. The second also rebuilds the PDF with pdfLaTeX and latexmk, compares the three target statements with an independent specification, and replays the exported proof with leanchecker and con-ron. The first build requires access to the pinned mathlib dependencies or a local cache.
+The first command builds the proofs and audits their dependencies. The second also rebuilds the PDF with pdfLaTeX and latexmk, compares the three finite target statements with an independent specification, and replays those proofs and Theorem 2 with leanchecker and con-ron. The first build requires access to the pinned mathlib dependencies or a local cache.
 
 ## Contributions and review
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the project and audit the finite results and its dependencies.
+# Build the project and audit the results and their dependencies.
 set -eu
 cd "$(dirname "$0")"
 case "$#:${1-}" in

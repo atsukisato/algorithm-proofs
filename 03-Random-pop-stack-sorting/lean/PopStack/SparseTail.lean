@@ -11,7 +11,7 @@ namespace PopStack
 open Finset Filter
 open scoped Classical
 
-private theorem local_tail_uniform
+theorem local_tail_uniform
     (h : SparseScores localCount) (η : ℝ) (hη : 0 < η) :
     ∃ R : ℕ, ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
       ∃ r : ℕ, 1 ≤ r ∧ r ≤ R ∧ localFraction n r η ≤ Real.exp (-c*n) := by
