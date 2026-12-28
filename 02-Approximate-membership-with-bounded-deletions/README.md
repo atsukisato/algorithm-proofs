@@ -8,11 +8,11 @@ Atsuki Sato · [Paper](paper/main.pdf) · [Source](paper/main.tex) · [Lean](lea
 [![Hexagon unsubmitted](https://img.shields.io/badge/Hexagon-unsubmitted-707070)](../docs/AMQ_RELEASE.md#hexagon)
 <!-- /amq-badges -->
 
-A filter holds at most $n$ keys and allows at most $D$ deletions over its lifetime. Let $m^*=m^*(n,u,\varepsilon,D)$ be its minimum worst-case space in bits. For $n\to\infty$, $0<\varepsilon=o(1)$ and universe size $u=\omega(n/\varepsilon)$, write $L=\log_2(1/\varepsilon)$ and $c=DL/n$. The excess over $nL$ becomes linear at $D=\Theta(n/L)$.
+A filter holds at most $n$ keys and allows at most $D$ deletions over its lifetime. Let $m^{\ast}=m^{\ast}(n,u,\varepsilon,D)$ be its minimum worst-case space in bits. For $n\to\infty$, $0<\varepsilon=o(1)$ and universe size $u=\omega(n/\varepsilon)$, write $L=\log_2(1/\varepsilon)$ and $c=DL/n$. The excess over $nL$ becomes linear at $D=\Theta(n/L)$.
 
 ## Bounds by deletion budget
 
-The entries bound $(m^*-nL)/n$ up to $o(1)$. A single value indicates matching bounds. The starred insertion-only result assumes $L\le n$. Our bound for $D=0$ removes this restriction.
+The entries bound $(m^{\ast}-nL)/n$ up to $o(1)$. A single value indicates matching bounds. The starred insertion-only result assumes $L\le n$. Our bound for $D=0$ removes this restriction.
 
 | Deletion budget $D$ | Previous bounds | This work |
 | --- | :---: | :---: |
@@ -31,10 +31,10 @@ The filter starts empty. Insertions add absent keys, deletions remove present ke
 For every sequence of integer budgets $D\ge0$,
 
 ```math
-\boxed{(1-2^{-c})\log_2 e-o(1)\ \le\ \frac{m^*-nL}{n}\ \le\ \min\{c,\log_2 e\}+o(1).}
+\boxed{(1-2^{-c})\log_2 e-o(1)\ \le\ \frac{m^{\ast}-nL}{n}\ \le\ \min\{c,\log_2 e\}+o(1).}
 ```
 
-Thus $m^*=nL+o(n)$ exactly when $D=o(n/L)$. For $D=\omega(n/L)$ we obtain $m^*=nL+n\log_2 e+o(n)$. For example, when $\varepsilon=1/n$, a budget of $\lceil n/\sqrt{\log_2 n}\rceil$ deletions already forces the full fingerprinting cost, even though it is sublinear.
+Thus $m^{\ast}=nL+o(n)$ exactly when $D=o(n/L)$. For $D=\omega(n/L)$ we obtain $m^{\ast}=nL+n\log_2 e+o(n)$. For example, when $\varepsilon=1/n$, a budget of $\lceil n/\sqrt{\log_2 n}\rceil$ deletions already forces the full fingerprinting cost, even though it is sublinear.
 
 ## Proof and verification
 

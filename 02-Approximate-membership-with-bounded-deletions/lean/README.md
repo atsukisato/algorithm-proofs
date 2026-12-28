@@ -4,7 +4,7 @@
 
 ## Statements
 
-Write $L=\log_2(1/\varepsilon)$, $c=DL/n$, and $R=(m^*-nL)/n$.
+Write $L=\log_2(1/\varepsilon)$, $c=DL/n$, and $R=(m^{\ast}-nL)/n$.
 
 | Lean declaration | Statement in bits |
 | --- | --- |
