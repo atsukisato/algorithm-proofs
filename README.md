@@ -4,6 +4,45 @@ Research notes, proofs and reproducible checks for algorithms and data structure
 
 ## Results
 
+### 04 · [Sorting by length-weighted reversals for all exponents](04-Sorting-by-length-weighted-reversals/)
+
+<!-- reversals-badges -->
+[![Lean 4.36.0 verified](https://img.shields.io/badge/Lean_4.36.0-verified-218739)](04-Sorting-by-length-weighted-reversals/lean/README.md)
+[![Palomar unregistered](https://img.shields.io/badge/Palomar-unregistered-707070)](docs/REVERSALS_RELEASE.md#palomar)
+[![Hexagon unsubmitted](https://img.shields.io/badge/Hexagon-unsubmitted-707070)](docs/REVERSALS_RELEASE.md#hexagon)
+<!-- /reversals-badges -->
+
+29 December 2026 · [Paper](04-Sorting-by-length-weighted-reversals/paper/main.pdf) · [Lean proof](04-Sorting-by-length-weighted-reversals/lean/Reversals/Main.lean) · [Fixed exponents](04-Sorting-by-length-weighted-reversals/lean/Reversals/Fixed.lean) · [Reproduction](04-Sorting-by-length-weighted-reversals/#reproduction)
+
+**The worst-case order is determined for every fixed exponent.** In the range $0<\alpha<1$, we raise the lower bound from $\Omega(n)$ to $\Omega_\alpha(n\log n)$, matching the upper bound in [Bender et al.](https://www3.cs.stonybrook.edu/~bender/pub/JCSS08-reversal.pdf#page=3).
+
+**Problem setting.** Reverse one contiguous interval of a permutation at a time. A reversal of length $\ell$ costs $\ell^\alpha$. For example, $3124\to2134\to1234$ costs $3^\alpha+2^\alpha$. Let $B_\alpha(n)$ be the maximum over all input permutations of their minimum total sorting cost.
+
+**Theorem 1.** For $n\ge2$ and $\alpha\ge0$, with constants independent of both parameters,
+
+```math
+B_\alpha(n)\asymp
+\begin{cases}
+ n\left(1+\alpha\log n\min\left\{\log n,\dfrac{1}{1-\alpha}\right\}\right)
+     & 0\le\alpha\le1,\\[6pt]
+ n^\alpha\min\left\{\log n,\dfrac{1}{\alpha-1}\right\}^{2}
+     & 1<\alpha\le2,\\[6pt]
+ 2^\alpha n^2 & \alpha>2.
+\end{cases}
+```
+
+Here $\log=\log_2$ and $1/(1-\alpha)=+\infty$ at $\alpha=1$. The same bounds hold in expectation and, with probability $1-\exp(-\Omega(n))$, for the same uniform random permutation simultaneously for all exponents.
+
+**Consequences for fixed exponents**
+
+| Fixed exponent | Worst-case cost | Matching bounds |
+| --- | --- | --- |
+| $\alpha=0$ | $\Theta(n)$ | Classical, see [Section 5](04-Sorting-by-length-weighted-reversals/paper/main.pdf#page=5) |
+| **$0<\alpha<1$** | **$\Theta_\alpha(n\log n)$** | **This work** |
+| $\alpha=1$ | $\Theta(n\log^2 n)$ | [Kozma (2026)](https://arxiv.org/abs/2611.25842) |
+| $1<\alpha<2$ | $\Theta_\alpha(n^\alpha)$ | [Bender et al. (2008)](https://doi.org/10.1016/j.jcss.2007.08.008) |
+| $\alpha\ge2$ | $\Theta_\alpha(n^2)$ | [Bender et al. (2008)](https://doi.org/10.1016/j.jcss.2007.08.008) |
+
 ### 01 · [Counting optimal solutions to the Tower of Hanoi](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/)
 
 <!-- hanoi-badges -->

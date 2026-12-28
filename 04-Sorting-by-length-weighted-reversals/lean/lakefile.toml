@@ -1,0 +1,14 @@
+name = "reversals"
+defaultTargets = ["Reversals"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Reversals"
+
+# Standalone specification. The proof and default build do not import it.
+[[lean_lib]]
+name = "Challenge"
