@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "PopStack.Main",
+  "theorem_names": ["PopStack.finite_bounds", "PopStack.pivot_criterion"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
