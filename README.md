@@ -32,6 +32,20 @@ For capacity $n$, false-positive probability $\varepsilon=o(1)$ and universe siz
 
 Lean proves both bounds of Theorem 1 for arbitrary deletion budgets, including the three asymptotic regimes.
 
+### 03 · [Random pop-stack sorting takes nearly n passes](03-Random-pop-stack-sorting/)
+
+<!-- popstack-badges -->
+[![Lean 4.36.0 verified](https://img.shields.io/badge/Lean_4.36.0-verified-218739)](03-Random-pop-stack-sorting/lean/README.md)
+[![Palomar unregistered](https://img.shields.io/badge/Palomar-unregistered-707070)](docs/POPSTACK_RELEASE.md#palomar)
+[![Hexagon unsubmitted](https://img.shields.io/badge/Hexagon-unsubmitted-707070)](docs/POPSTACK_RELEASE.md#hexagon)
+<!-- /popstack-badges -->
+
+29 December 2026 · [Paper](03-Random-pop-stack-sorting/paper/main.pdf) · [Lean theorems](03-Random-pop-stack-sorting/lean/PopStack/Defant.lean) · [Reproduction](03-Random-pop-stack-sorting/#reproduction)
+
+For a uniformly random permutation of size $n$, the mean number of deterministic pop-stack passes is asymptotic to $n$, as conjectured by Defant. For every fixed $0<\varepsilon<1$, the probability of finishing in at most $(1-\varepsilon)n$ passes is $\exp(-\Theta_{\varepsilon}(n))$.
+
+Lean proves the mean limit, both exponential bounds and convergence of the normalized time in probability and in every finite $L^p$ for $p\ge 1$.
+
 ## About this repository
 
 The [publishing guide](PUBLISHING.md) explains how to reproduce and release each project. The [MIT license](LICENSE) covers this repository, including the manuscripts. The [Frame–Stewart sources](01-Counting-optimal-solutions-to-the-Tower-of-Hanoi/lean/vendor/frame-stewart/) retain agolkjaoi’s MIT license.

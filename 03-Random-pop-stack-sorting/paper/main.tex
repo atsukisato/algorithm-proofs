@@ -71,15 +71,15 @@ Suppose that for every integer $c\ge1$, for all sufficiently large $r$, and for 
 Then both the exponential estimates and the mean limit of Theorem~\ref{main} hold.
 \end{theorem}
 
-We prove this criterion separately in Section~\ref{sec:finite}. The Lean verification establishes the implication for the specified finite algorithm, including the concentration bound, with the pivot condition as an explicit hypothesis. The proof of Theorem~\ref{main} in the text is unconditional.
+We prove this criterion separately in Section~\ref{sec:finite}. The Lean proof also derives the pivot condition from independent uniform labels, giving an unconditional proof of Theorem~\ref{main}.
 
 \paragraph{Proof outline.}
-At a fixed cut, each threshold separates the labels into low and high. After the first pass at most one low label can be gained on the left in any two consecutive passes. A bounded cumulative shortfall at a threshold below $1/2$ would force the pattern of descents at every cut eventually to alternate. Some sites would then permanently hold the same label. The possible stationary labels form an interval $(a,1-a)$ up to endpoints.
+At a fixed cut, each threshold separates the labels into low and high. After the first pass at most one low label can be gained on the left in any two consecutive passes. A bounded cumulative shortfall at a threshold below $1/2$ would force the pattern of descents at every cut eventually to alternate. Some sites would then permanently hold the same label. At a fixed site the distribution of the permanent label, counted only when one exists, would be Lebesgue measure restricted to $(a,1-a)$.
 
 The heart of the proof is that stationary labels near $a$ cannot concentrate too much in short spatial intervals. The backward paths in Section~\ref{sec:path} provide a first estimate, using many distinct crossings of pairs. In Section~\ref{sec:count} we partition the label interval into slices and track the spatial interval spanned by sites in earlier slices. This removes a logarithmic loss. We obtain stationary sites near $a$ on two scales, forcing a shortfall too small to account for the initial random imbalance. Finally, gaps of odd length between descents control the extra distance gained by a moving entry. The argument uses no numerical enumeration.
 
 \section{Cuts and cumulative counts}\label{sec:cuts}
-Let $X_s(i)$ denote the label at site $i$ after $s$ passes, with $X_0(i)=U_i$. A cut $i$ separates sites $i$ and $i+1$. Let $d_s(i)=\ind\{X_s(i)>X_s(i+1)\}$. Each descent in an output occurs between two old runs, at least one nonsingleton. Thus a cut is never a descent in consecutive rows, and three successive output descents are impossible, since the two intervening sites would have been consecutive singleton runs. A pair of labels in increasing spatial order stays in that order. Two labels therefore cross at most once.
+Let $X_s(i)$ denote the label at site $i$ after $s$ passes, with $X_0(i)=U_i$. A cut $i$ separates sites $i$ and $i+1$. Let $d_s(i)=\ind\{X_s(i)>X_s(i+1)\}$. Each descent in an output occurs between two old runs, at least one nonsingleton. Thus a cut is never a descent in consecutive rows, and three successive output descents are impossible, since the two intervening sites would have been consecutive singleton runs. Once the smaller of two labels is to the left of the larger one, it stays to its left. Two labels therefore cross at most once.
 
 Throughout the proof labels are distinct and avoid all fixed threshold values used in countable families, almost surely. The marginal law at every site at each fixed time is uniform. Indeed, for a Borel set $B$ sum over the possible origins of the label at zero. Translation invariance converts the sum into $\sum_j\pr(U_0\in B,\ U_0\text{ is at }j\text{ at time }s)=|B|$.
 
@@ -96,7 +96,7 @@ These signed heights avoid infinite prefix counts. By conservation, for all $i<j
 \begin{equation}\label{mass}
  D_t(j,q)-D_t(i,q)=N_0((i,j],q)-N_t((i,j],q),
 \end{equation}
-where $N_t(J,q)$ counts low labels in $J$ at time $t$. A second argument that is an interval of values will instead specify the labels to count. If $\ell_i$ is the length of the initial run crossing cut $i$ (zero if none), then
+where $N_t(J,q)$ counts low labels in $J$ at time $t$. For an interval $I$ of values, $N_t(J,I)$ counts sites $i\in J$ with $X_t(i)\in I$. If $\ell_i$ is the length of the initial run crossing cut $i$ (zero if none), then
 \begin{equation}\label{def}
  D_t(i,q)\ge-\ell_i,\qquad
  D_{t+2}(i,q)\ge D_t(i,q)\quad(t\ge1).
@@ -137,7 +137,7 @@ If the path ends at row $r\in\{0,1\}$, its total drop is at least $(t-r+h)/2$, s
 \begin{lemma}[Uniform local bounds]\label{local}
 For each sufficiently large integer $N$, with probability at least $1-O(N^{-5})$ the following hold for $|i|\le3N$, with $K=\lceil C\log N\rceil$ for a sufficiently large constant $C$.
 \begin{enumerate}
-\item All initial runs touching the window have length at most $K$. Every backward path of Lemma~\ref{trace} from $i$ for $q\le q_0$ has $h\le K$, at all times. At a point $B_q(i,t)$, $|D_t(i,q)|\le K$.
+\item All initial runs touching the window have length at most $K$. Every backward path of Lemma~\ref{trace} from $i$ for $q\le q_0$ has $h\le K$, at all times. At a point $B_q(i,t)$ with $q\le q_0$, $|D_t(i,q)|\le K$.
 \item If $B_q(i,t)$ occurs at arbitrarily late times then $|D_s(i,q)|\le 2K$ for all $s$, for $q\le q_0$.
 \item Over the entire evolution at most $C_1 K$ labels at most $q_0$ cross any cut $|i|\le 2N$ to the right, counting repetitions.
 \end{enumerate}
@@ -235,7 +235,7 @@ The newly added parts have at most $2k$ interval components in total, with combi
 Hence $M\le(1+o(1))\delta L$ on an event of probability $1-O(N^{-4})$. The upper error is deterministic there. By \eqref{uniform}, $\E M=\delta L$ exactly. On the exceptional event use $M\le L$, and note $N^{-4}=o(\delta)$. It follows that $\E(M-\delta L)_+=o(\delta L)$ and the same holds for the negative part. This proves the lemma.
 \end{proof}
 
-\section{Two scales and a contradiction}
+\section{Two scales and a contradiction}\label{sec:two}
 We retain the assumption that $\mathcal A$ contains a threshold below $1/2$. Choose
 \[
  \delta=N^{-3/5},\quad L=\lfloor N^{7/10}\rfloor,\quad
@@ -277,7 +277,7 @@ This contradicts the nondegenerate normal limit. The limit in time was taken sep
 \paragraph{A quantitative version without a limit theorem.}
 Here is an alternative to the normal approximation, useful for checking the contradiction by a finite inequality. Normalize all imbalances and deficits by $\sqrt N$. Write $Z=S_0/\sqrt N$, $F=S_\infty/\sqrt N$. For the four signed cut terms $d_i$ in $Z-F$, let $d'_i$ be the corresponding wider-threshold quantities. At each cut normalize the two anchor counts from Lemma~\ref{anchor} by their means, obtaining eight random variables $A_j$ in total. For reflected cuts use the reflected spatial windows. Put $b=K/\sqrt N$, $l=L'/\sqrt N$, and let $u_i$ be the sum of the two strip counts in the comparison of $q,q'$ at that cut, divided by $\sqrt N$.
 
-Let $e$ indicate failure of the uniform local bounds in any of the four windows. If $e=0$ and all eight counts are positive, then
+Let $e$ count how many of the four windows fail the uniform local bounds. If $e=0$ and all eight counts are positive, then
 \[
  |d'_i|\le l+2b,\qquad |d_i-d'_i|\le u_i+4b .
 \]
@@ -291,7 +291,7 @@ $16 Z^2\le Z^4+64 B$. For $B<1$ use $Z^2\le B^2\le B$, and for $B\ge1$ use $(Z^2
  \E Z^2=2q\ge\tfrac12,\qquad
  \E Z^4=2q/N+3(1-1/N)(2q)^2\le3.
 \]
-Consequently $\E B\ge 5/64$. But $\E (1-A_j)_+=\E(A_j-1)_+=o(1)$ by the proof of Lemma~\ref{anchor}. The other terms of $B$ have expectation $o(1)$ by the same estimates as above. This gives the contradiction directly. For each fixed $N$ one may average over the finite joint range of $Z,F,e,(u_i),(A_j)$, choosing one set of witnessing deficits in each nonempty cell. No moment assumption on deficits is needed.
+Consequently $\E B\ge 5/64$. But $\E (1-A_j)_+=\E(A_j-1)_+=o(1)$ by the proof of Lemma~\ref{anchor}. The other terms of $B$ have expectation $o(1)$ by the same estimates as above. This gives the contradiction directly. Only the aggregate bounds are integrated. No moment assumption on the individual deficits is needed.
 
 \begin{prop}\label{diverge}
 For each fixed $q\in(0,1)$, $D_t(i,q)\to\infty$ almost surely at every cut. Almost surely no site permanently holds the same label.
@@ -410,7 +410,9 @@ It uses the finite median height recursion and a grid of spacing $b^2$. Sampling
 For $1\le r\le R$, transposing two input positions changes $U_r$ by at most $228R+216$. To see why such a bound can hold even for arbitrarily long initial runs, trace separated discrepancies in the descent bits back to row one. Each ancestor there is an ascent in the initial row. In an unchanged part of the input, two sufficiently distant such ascents delimit a common first-pass output. They preclude a third discrepancy sufficiently far inside. Counting the neighborhoods of the two changed positions and of the outermost discrepancies gives a bound linear in $R$. The formal proof derives exponential concentration by successive averaging over uniform swaps. This estimate is uniform over the bounded choices of the reference time.
 
 \section*{Formal verification and contributions}
-The accompanying Lean development verifies the finite sorting algorithm, the deterministic deadline, the odd-gap bound for its trajectories, Proposition~\ref{averaging}, the block bound for fast sorting, and Theorem~\ref{pivotcriterion}. It also verifies the backward path estimate for a line with consistent cut heights, the counting and slicing inequalities from their local hypotheses, and the finite fourth-moment contradiction from the window data. The application to the random infinite process, including the probabilistic estimates required by these reductions, is a mathematical argument in this paper. The formalization does not yet give an unconditional Lean proof of the two main theorems.
+Theorem~\ref{main}, including both exponential bounds and both modes of convergence, is formalized in Lean~4.36.0 with mathlib. The starting point is a list scan that reverses decreasing runs. The formal proof verifies that the first hitting time of the sorted list is well defined and at most $n-1$. It uses the finite criterion of Theorem~\ref{pivotcriterion} and derives the required pivot estimate by ranking finite restrictions of an independent two-sided sequence.
+
+For the contradiction in Section~\ref{sec:two}, the formal proof uses the fourth-moment argument with $N=m^{160}$. The two window lengths are $m^{112}$ and $m^{72}$, with widths $m^{-96}$ and $m^{-64}$, respectively. We take $K=m$ and $k=m^3$. The mean counts per slice are $m^{13}$ and $m^5$. These choices allow the local estimates to be proved with polynomially many tests and an exponentially small failure probability in $m$. After normalization the formal bounds give $5/64\le\E B\le240/m$ for all sufficiently large $m$, a contradiction.
 
 Atsuki Sato selected the problem and directed the project. OpenAI Codex developed the argument, prepared the manuscript and Lean sources, and ran the checks. This work has not undergone independent human review.
 
