@@ -8,17 +8,31 @@ Atsuki Sato · [Paper](paper/main.pdf) · [Source](paper/main.tex) · [Lean](lea
 [![Hexagon unsubmitted](https://img.shields.io/badge/Hexagon-unsubmitted-707070)](../docs/POPSTACK_RELEASE.md#hexagon)
 <!-- /popstack-badges -->
 
-**We prove [Defant’s Conjecture 4.3](https://arxiv.org/pdf/2003.05935#page=16).** A uniformly random permutation of size $n$ takes $n-o(n)$ deterministic pop-stack passes on average. We improve the asymptotic lower bound on the mean divided by $n$ from $0.600$ (Bauer and Copenhaver, 2025) to the sharp value $1$.
+**We prove [Defant’s Conjecture 4.3](https://arxiv.org/pdf/2003.05935#page=16).** On average, a random permutation takes almost as many pop-stack passes to sort as the worst possible input.
+
+## Problem setting
+
+Choose a permutation uniformly from the $n!$ orderings of $1,\ldots,n$. In one **pop-stack pass**, cut the current permutation wherever an entry is smaller than the next one. This splits it into maximal decreasing runs. Reverse all the runs simultaneously, then find the new runs before the next pass.
+
+For example, start with $31542$. The bars mark the cuts before each pass.
+
+```math
+31\mid542 \;\longrightarrow\; 1\mid32\mid4\mid5 \;\longrightarrow\; 12345
+```
+
+The first pass reverses $31$ and $542$, giving $13245$. The second pass reverses $32$ and leaves the other entries in place.
+
+Let $T_n$ count the passes until the permutation is first in increasing order. Thus $T_5=2$ for $31542$ and $T_n=0$ for an already sorted input. The worst case takes $n-1$ passes. How many passes does a random permutation need on average?
 
 ## Theorem 1 · Defant’s conjecture
 
-Let $T_n$ be the number of passes needed to sort a uniformly random permutation of $[n]$. Each pass reverses all maximal contiguous decreasing runs simultaneously. Then
+The mean number of passes is $n-o(n)$.
 
 ```math
 \boxed{\displaystyle\lim_{n\to\infty}\frac{\mathbb E[T_n]}{n}=1.}
 ```
 
-The worst case takes $n-1$ passes, so $1$ is the largest possible asymptotic lower bound.
+We raise the asymptotic lower bound on the normalized mean from $0.600$ (Bauer and Copenhaver, 2025) to $1$. The worst-case bound makes this optimal.
 
 | Work | Lower bound on $\displaystyle\liminf_{n\to\infty}\frac{\mathbb E[T_n]}{n}$ |
 | --- | :---: |
@@ -31,7 +45,7 @@ The worst case takes $n-1$ passes, so $1$ is the largest possible asymptotic low
 
 ## Proof
 
-In $471836952$ the decreasing runs are $4$, $71$, $83$, $6$ and $952$. One pass gives $417386259$, moving the $9$ two positions to the right. In a random permutation, some entry typically has to travel almost $n$ positions. Why can it save so few passes by making jumps like this one?
+In the example above, the entry $5$ moves two positions to the right in one pass. In a random permutation, some entry typically has to travel almost $n$ positions. How much time can it save by making jumps like this one?
 
 After the first pass an entry can move two places in a single step only by participating in a decreasing triple. The number of times such jumps can increase its displacement beyond unit speed is bounded by the number of parity changes in the ordered list of earlier descents.
 

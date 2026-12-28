@@ -94,7 +94,7 @@ review:
 alignment:
   namespace: "PopStack"
   statements:
-    - source: "First hitting time and deterministic deadline in Section 1, lower bound in Proposition 10"
+    - source: "First hitting time and worst-case bound in the problem setting, lower bound in Proposition 10"
       lean: "PopStack.finite_bounds"
     - source: "Theorem 1 (normalized mean) and Proposition 10 (exponential bounds)"
       lean: "PopStack.main_theorem"

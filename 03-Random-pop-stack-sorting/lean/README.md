@@ -4,6 +4,16 @@
 
 The project uses Lean 4.36.0 and mathlib v4.36.0. All declarations below are in the namespace `PopStack`. The main statement has no assumptions.
 
+## Problem setting
+
+Choose a permutation of $1,\ldots,n$ uniformly at random. At each pass, cut wherever an entry is smaller than its right neighbor and reverse the resulting blocks simultaneously. The bars mark the cuts before each pass.
+
+```math
+31\mid542 \;\longrightarrow\; 1\mid32\mid4\mid5 \;\longrightarrow\; 12345
+```
+
+Let $T_n$ count the passes until the permutation is first in increasing order. It is two for this input and zero for a sorted input. In [Finite.lean](PopStack/Finite.lean), `pop` performs one pass, `row` iterates it and `passes` gives the first sorting time. Lean numbers the entries from zero, so the example starts at `[2, 0, 4, 3, 1]` and ends at `[0, 1, 2, 3, 4]`.
+
 ## Theorem 1 · Defant’s conjecture
 
 [PopStack.defant_conjecture](PopStack/Defant.lean#L62) proves that $\mathbb E[T_n]/n$ tends to $1$ for uniform permutations. This raises the 2025 lower bound of $0.600$ to the sharp value $1$. The [comparison table](../README.md) gives the earlier bounds.
@@ -14,7 +24,7 @@ The project uses Lean 4.36.0 and mathlib v4.36.0. All declarations below are in 
 | --- | --- | --- |
 | Theorem 1 | [defant_conjecture](PopStack/Defant.lean#L62) | The normalized mean tends to one. |
 | Proposition 8 | [IID.infinite_motion](PopStack/Infinite.lean) | Almost surely all labels on the line eventually move strictly in the stated direction and have absolute speed one. |
-| Section 1 and Proposition 10 | [finite_bounds](PopStack/Main.lean) | The hitting time is least, is at most $n-1$, and satisfies the lower bound on the chance of a fractional saving. |
+| Problem setting and Proposition 10 | [finite_bounds](PopStack/Main.lean) | The hitting time is least, is at most $n-1$, and satisfies the lower bound on the chance of a fractional saving. |
 | Theorem 1 and Proposition 10 | [main_theorem](PopStack/Defant.lean) | The mean limit together with both exponential bounds for each $0<\varepsilon<1$. |
 | Proposition 10 | [convergence](PopStack/Defant.lean) | Convergence in probability and in every finite $L^p$ with $p\ge1$. |
 | Proposition 11 | [pivot_criterion](PopStack/Main.lean) | The finite implication from `SparsePivots`. The theorem [sparse_pivots](PopStack/Defant.lean) proves its premise. |

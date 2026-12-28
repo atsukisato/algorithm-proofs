@@ -42,11 +42,21 @@ Lean proves both bounds of Theorem 1 for arbitrary deletion budgets, including t
 
 29 December 2026 · [Paper](03-Random-pop-stack-sorting/paper/main.pdf) · [Lean proof](03-Random-pop-stack-sorting/lean/PopStack/Defant.lean#L62) · [Reproduction](03-Random-pop-stack-sorting/#reproduction)
 
-**We prove [Defant’s conjecture](https://arxiv.org/pdf/2003.05935#page=16) on pop-stack sorting.** For a uniformly random permutation of size $n$, let $T_n$ count the passes needed to sort it. We raise the asymptotic lower bound on the normalized mean from $0.600$ (Bauer and Copenhaver, 2025) to the sharp value $1$. Since $T_n\le n-1$, the average sorting time is asymptotic to the worst case.
+**We prove [Defant’s conjecture](https://arxiv.org/pdf/2003.05935#page=16) on pop-stack sorting.** A uniformly random permutation of $1,\ldots,n$ takes $n-o(n)$ passes on average, asymptotically matching the worst case of $n-1$.
+
+In each pass, cut the current permutation wherever an entry is smaller than the next one. Reverse all the resulting decreasing runs simultaneously. For example, $31542$ takes two passes. The bars mark the cuts before each pass.
+
+```math
+31\mid542 \;\longrightarrow\; 1\mid32\mid4\mid5 \;\longrightarrow\; 12345
+```
+
+Let $T_n$ count the passes until the permutation is first in increasing order, with $T_n=0$ for an already sorted input. We prove
 
 ```math
 \lim_{n\to\infty}\frac{\mathbb E[T_n]}{n}=1.
 ```
+
+This raises the asymptotic lower bound on the normalized mean from $0.600$ (Bauer and Copenhaver, 2025) to the sharp value $1$.
 
 | Work | Lower bound on $\displaystyle\liminf_{n\to\infty}\frac{\mathbb E[T_n]}{n}$ |
 | --- | :---: |
