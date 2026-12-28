@@ -10,7 +10,7 @@ public import PopStack.SpeedLaw
 namespace PopStack.IID
 open MeasureTheory Filter Topology
 
-/-- Theorem 2. One full-measure event suffices for all initial sites. -/
+/-- One full-measure event suffices for all initial sites. -/
 theorem infinite_motion :
     ∀ᵐ ω ∂μ, ∀ i : ℤ,
       (x ω i < 1/2 → ∀ᶠ t : ℕ in atTop, position ω (t+1) i < position ω t i) ∧

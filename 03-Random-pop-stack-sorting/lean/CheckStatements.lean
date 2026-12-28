@@ -57,7 +57,7 @@ public def main : IO Unit := do
   IO.FS.withTempFile fun hc fc => IO.FS.withTempFile fun hs fs => do
     IO.println "Exporting the standalone specification and the solution."
     exportTo ch targets hc
-    -- Include Theorem 2 in the local kernel replay. The three finite
+    -- Include the infinite motion result in the local kernel replay. The three finite
     -- statements above are the independent comparison targets.
     let replayNames := thms.push `PopStack.IID.infinite_motion
     exportTo sol (targets.push `PopStack.IID.infinite_motion) hs

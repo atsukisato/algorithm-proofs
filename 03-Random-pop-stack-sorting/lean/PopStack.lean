@@ -8,7 +8,7 @@ public import PopStack.Median
 namespace PopStack.IID
 open Filter MeasureTheory
 
-/-- Proposition 8, with the threshold fixed before the probability-one event. -/
+/-- Divergence for each threshold fixed before the probability-one event. -/
 theorem shortfall_diverges (q : ℝ) (hq : 0 < q) (hu : q < 1) :
     ∀ᵐ ω ∂μ, ∀ i : ℤ, Tendsto (fun t => (sample q ω).deficit t i) atTop atTop :=
   deficit_diverges no_plateau q hq hu

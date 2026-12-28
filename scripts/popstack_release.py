@@ -47,10 +47,11 @@ formalization and ran the build checks.
 The Lean formalization and verification instructions are available at
 https://github.com/{REPO}/tree/{sha}/{PROJECT}
 
-The main result is formalized in Lean 4.36.0. The proof verifies the first
-hitting time in `PopStack.finite_bounds`, derives the pivot condition of
-`PopStack.pivot_criterion` from independent uniform labels, and proves the
-mean limit and both tail bounds in `PopStack.main_theorem`. The declaration
+The Lean 4.36.0 declaration `PopStack.defant_conjecture` proves Theorem 1.
+The formalization verifies the first hitting time in
+`PopStack.finite_bounds` and derives
+the pivot condition of `PopStack.pivot_criterion` from independent uniform labels.
+It proves the mean limit and both tail bounds in `PopStack.main_theorem`. The declaration
 `PopStack.convergence` gives convergence in probability and in finite L^p.
 
 ## Before submitting

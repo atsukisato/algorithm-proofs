@@ -17,9 +17,12 @@ SOURCE = (release.ROOT / release.PROJECT / "paper" / "main.tex").read_bytes()
 class WorksheetTests(unittest.TestCase):
     def test_standalone_abstract_and_pending_disclosures(self):
         notes = release.hexagon_notes(SOURCE.decode(), SHA)
-        self.assertIn("Random pop-stack sorting takes nearly n passes", notes)
+        self.assertIn("A proof of Defant's conjecture on pop-stack sorting", notes)
         self.assertIn("Atsuki Sato", notes)
-        self.assertIn(r"$(1-\varepsilon)n$", notes)
+        self.assertIn("We prove Defant's conjecture", notes)
+        for bound in ("0.500", "0.503", "0.600", "1"):
+            self.assertIn(f"${bound}$", notes)
+        self.assertIn("PopStack.defant_conjecture", notes)
         self.assertNotIn(r"\bits", notes)
         self.assertNotIn(r"\eps", notes)
         self.assertIn("PopStack.finite_bounds", notes)

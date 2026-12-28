@@ -1,12 +1,12 @@
 version: "v0.4"
 project:
-  name: "Random pop-stack sorting takes nearly n passes"
+  name: "A proof of Defant's conjecture on pop-stack sorting"
   description: >-
-    A deterministic pass reverses every maximal contiguous decreasing run.
-    For a uniform permutation of size n the expected sorting time divided
-    by n converges to one, as conjectured by Defant. For every fixed
-    0 < ε < 1 the probability of finishing within (1−ε)n passes is
-    exponentially small in n, with both upper and lower bounds.
+    We prove Defant's conjecture on deterministic pop-stack sorting.
+    For a uniformly random permutation of size n, the mean number of
+    passes divided by n tends to one. Defant stated a lower bound of
+    0.500. Lichev raised it to 0.503 and Bauer and Copenhaver to 0.600
+    in their 2025 paper. We obtain the sharp bound 1.
   authors: ["Atsuki Sato"]
   license: "MIT"
   responsible_maintainers: ["Atsuki Sato"]
@@ -14,13 +14,13 @@ classification:
   arxiv: ["math.CO", "cs.DS"]
   msc2020: ["05A05", "68P10", "60C05"]
 sources:
-  - title: "Random pop-stack sorting takes nearly n passes"
+  - title: "A proof of Defant's conjecture on pop-stack sorting"
     authors: ["Atsuki Sato"]
     type: "paper"
     license: "MIT"
     location: "03-Random-pop-stack-sorting/paper/main.tex"
     relationship: "formalizes"
-    note: "The three comparison targets cover the stopping time and all assertions of Theorem 1."
+    note: "The comparison covers the stopping time, Theorem 1 and Proposition 10."
   - title: "Fertility monotonicity and average complexity of the stack-sorting map"
     authors: ["Colin Defant"]
     type: "paper"
@@ -48,11 +48,12 @@ sources:
 related_formalizations: []
 status:
   scope: >-
+    PopStack.defant_conjecture proves Theorem 1.
     PopStack.finite_bounds gives the least hitting time, its deadline
     and the lower bound for a fixed fractional saving. PopStack.main_theorem
     gives Defant's limit and both exponential bounds. PopStack.convergence
     gives convergence in probability and in every finite L^p for p ≥ 1.
-    Theorem 2 is checked as IID.infinite_motion outside the comparison.
+    Proposition 8 is checked as IID.infinite_motion outside the comparison.
     Counts cover the solution and its dependencies. The isolated Challenge
     module has three placeholders.
   sorry_count: 0
@@ -81,7 +82,7 @@ fidelity:
     proves the required law of their ranks. It uses the fourth-moment
     argument with N = m^160 and the finite concentration argument of
     Section 9. The main result takes no pivot-density hypothesis.
-    In Theorem 2, concentration in expanding windows supplies the
+    In Proposition 8, concentration in expanding windows supplies the
     speed bound via Borel–Cantelli. Cut deficits are doubled in Lean.
 review:
   status: "self-assessed"
@@ -93,9 +94,9 @@ review:
 alignment:
   namespace: "PopStack"
   statements:
-    - source: "First hitting time and deterministic deadline in Section 1, lower bound in Theorem 1"
+    - source: "First hitting time and deterministic deadline in Section 1, lower bound in Proposition 10"
       lean: "PopStack.finite_bounds"
-    - source: "Theorem 1, exponential bounds and normalized mean limit"
+    - source: "Theorem 1 (normalized mean) and Proposition 10 (exponential bounds)"
       lean: "PopStack.main_theorem"
-    - source: "Theorem 1, convergence in probability and in finite L^p"
+    - source: "Proposition 10, convergence in probability and in finite L^p"
       lean: "PopStack.convergence"

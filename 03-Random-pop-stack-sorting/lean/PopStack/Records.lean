@@ -227,7 +227,7 @@ private theorem mirror_trace (H : DescentTrace D P t) :
     rw [show -(-P s - 1) - 1 = P s by omega, show -(-P s - 2) - 1 = P s + 1 by omega]
     exact H.right s hs (by omega)
 
-/-- Lemma 8, with the reference row reindexed to zero. -/
+/-- Odd-gap displacement bound with the reference row reindexed to zero. -/
 theorem displacement_le_oddGaps (H : DescentTrace D P t) {J : Finset ℤ}
     (hJ : CutInterval J) (cover : CoversTrace D P t J) :
     (P t - P 0).natAbs ≤ t + (oddGaps (D 0) J).card := by

@@ -10,10 +10,10 @@
 \usepackage[table]{xcolor}
 \definecolor{ink}{RGB}{21,59,89}
 \usepackage[unicode,colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={Random pop-stack sorting takes nearly n passes},pdfauthor={Atsuki Sato}}
+\hypersetup{pdftitle={A proof of Defant's conjecture on pop-stack sorting},pdfauthor={Atsuki Sato}}
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{ink}Random pop-stack sorting takes nearly n passes}
+\fancyhead[L]{\small\sffamily\color{ink}A proof of Defant's conjecture on pop-stack sorting}
 \fancyhead[R]{\small\sffamily\color{ink}\thepage}
 \setlength{\headheight}{14pt}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -37,49 +37,55 @@
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
-  {\LARGE\bfseries\color{ink}Random pop-stack sorting takes nearly $n$ passes\par}
+  {\LARGE\bfseries\color{ink}A proof of Defant's conjecture on pop-stack sorting\par}
   \vspace{0.5em}{\large Atsuki Sato\par}
 \end{center}
 \begin{abstract}
-A deterministic pop-stack pass reverses every maximal contiguous decreasing run. We prove Defant's conjecture that the mean number of passes needed to sort a uniform permutation of size $n$ is asymptotic to $n$. For each fixed $\varepsilon$ between zero and one, the probability of finishing in at most $(1-\varepsilon)n$ passes is exponentially small in $n$. The main step rules out permanent stationary entries on a two-sided line of independent uniform labels. We use the fact that two labels cross at most once to control the number of stationary labels in a narrow interval of values. Applying this estimate on two spatial scales would force the initial imbalance between low and high labels to be negligible on the scale of its standard deviation. Finally, parity changes in the list of descents bound the distance an entry can gain by jumping two places in a pass. We formalize the main results in Lean.
+We prove Defant's conjecture that a uniformly random permutation of size $n$ requires $n-o(n)$ deterministic pop-stack passes on average. Each pass reverses every maximal contiguous decreasing run. Writing $T_n$ for the number of passes, Defant stated the lower bound $0.500$ on $\liminf_{n\to\infty}\mathbb E[T_n]/n$. Lichev improved it to $0.503$, and Bauer and Copenhaver obtained $0.600$ in their 2025 paper. We raise the bound to $1$, which is optimal since $T_n\le n-1$. The key is to bound how often a large entry can gain a step by jumping two positions in a single pass.
 \end{abstract}
 
-\section{Results and strategy}
-Write $T_n$ for the number of iterations of $\Pop$ needed to sort a uniform permutation of $[n]$. In one iteration each maximal decreasing run is reversed, including runs of length one. For example $\Pop(471836952)=417386259$. Defant \cite[Conjecture 4.3]{defant} conjectured that $\E T_n/n\to1$. The worst case is $n-1$ \cite{ungar}. Lichev \cite{lichev} proved a lower bound with constant $0.503$, and Bauer and Copenhaver \cite{bc} improved the constant to $3/5$. Our backward argument builds on their pop-stop lemma. We keep the threshold fixed even when the label being traced changes.
-
-\begin{theorem}\label{main}
-For every $0<\eps<1$ there are $c_\eps,C_\eps>0$ such that for all sufficiently large $n$,
+\begin{theorem}[Defant's conjecture]\label{main}
+Let $T_n$ be the number of deterministic pop-stack passes needed to sort a uniformly random permutation of $[n]$. Then
 \[
- e^{-C_\eps n}\ \le\ \pr\{T_n\le(1-\eps)n\}\ \le\ e^{-c_\eps n}.
+  \boxed{\displaystyle\lim_{n\to\infty}\frac{\E[T_n]}{n}=1.}
 \]
-Consequently $T_n/n\to1$ in probability and in every finite $L^p$, $p\ge1$. In particular $\lim_{n\to\infty}\E T_n/n=1$.
 \end{theorem}
 
-We also study $\Pop$ on independent uniform $(0,1)$ labels at the sites of $\Z$. The descending runs of the initial row are almost surely finite. At later times they have length at most three. We call a reversal of three entries a \emph{pivot}.
+\begin{table}[!ht]
+\centering
+\caption{Lower bounds for the normalized mean sorting time.}\label{tab:bounds}
+\smallskip
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{0.92\linewidth}{@{\extracolsep{\fill}}lc@{}}
+\toprule
+\textbf{Work} & \textbf{Lower bound on} $\displaystyle\liminf_{n\to\infty}\frac{\E[T_n]}{n}$ \\[5pt]
+\midrule
+Defant (2021) \cite{defant} & $0.500$ \\
+Lichev (2022) \cite{lichev} & $0.503$ \\
+Bauer and Copenhaver (2025) \cite{bc} & $0.600$ \\
+\midrule
+\textbf{This work} & $\mathbf{1}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\begin{theorem}\label{infinite}
-Almost surely, simultaneously for all initial sites, a label below $1/2$ eventually moves strictly left in every pass, and a label above $1/2$ eventually moves strictly right in every pass. For each label the absolute displacement divided by time tends to one.
-\end{theorem}
+\section{Introduction}
+A deterministic pop-stack pass, denoted by $\Pop$, reverses each maximal decreasing run of consecutive entries. For example, the runs of $471836952$ are $4$, $71$, $83$, $6$ and $952$, so $\Pop(471836952)=417386259$. A decreasing permutation is sorted in one pass. At the other extreme, the worst case takes $n-1$ passes \cite{ungar}. Defant's Conjecture~4.3 \cite{defant} predicts that the mean is asymptotic to this worst case.
 
-The finite part of the proof can be isolated from the infinite model. Let $P_{n,r}$ be the number of centers of decreasing runs of length three in a uniform permutation after $r$ passes, counted before the next pass.
+Table~\ref{tab:bounds} traces the progress on the lower bound. Defant observed that after one pass every decreasing run has length at most three, so an entry moves at most two positions per subsequent pass. Put $m=\lceil n^{2/3}\rceil$. With probability tending to one, one of the largest $m$ entries starts in the first $m$ positions and every initial run has length at most $m$. This entry must still travel $n-o(n)$ positions after the first pass, giving Defant's bound of $1/2$.
 
-\begin{theorem}[Finite pivot criterion]\label{pivotcriterion}
-Suppose that for every integer $c\ge1$, for all sufficiently large $r$, and for all sufficiently large $n$ depending on $c,r$, one has
-\[
- c\,\E P_{n,r}\le n.
-\]
-Then both the exponential estimates and the mean limit of Theorem~\ref{main} hold.
-\end{theorem}
-
-We prove this criterion separately in Section~\ref{sec:finite}. The Lean proof also derives the pivot condition from independent uniform labels, giving an unconditional proof of Theorem~\ref{main}.
+Lichev \cite[Theorem 1.3]{lichev} proved that $\pr\{T_n\ge0.503n\}\to1$. Since $\E[T_n]/n\ge0.503\,\pr\{T_n\ge0.503n\}$, this gives a lower bound of $0.503$ on the limit inferior. Bauer and Copenhaver \cite[Theorem 1]{bc} improved the bound to $3/5$ in their 2025 paper. We raise it to $1$. Since $T_n\le n-1$, this determines the limit.
 
 \paragraph{Proof outline.}
-At a fixed cut, each threshold separates the labels into low and high. After the first pass at most one low label can be gained on the left in any two consecutive passes. A bounded cumulative shortfall at a threshold below $1/2$ would force the pattern of descents at every cut eventually to alternate. Some sites would then permanently hold the same label. At a fixed site the distribution of the permanent label, counted only when one exists, would be Lebesgue measure restricted to $(a,1-a)$.
+How many passes can the large entry save by jumping two positions at a time? Section~\ref{sec:gap} bounds the gain by counting parity changes in an earlier list of descent positions. The key is to show that reversals of three entries, called \emph{pivots}, become sparse.
 
-The heart of the proof is that stationary labels near $a$ cannot concentrate too much in short spatial intervals. The backward paths in Section~\ref{sec:path} provide a first estimate, using many distinct crossings of pairs. In Section~\ref{sec:count} we partition the label interval into slices and track the spatial interval spanned by sites in earlier slices. This removes a logarithmic loss. We obtain stationary sites near $a$ on two scales, forcing a shortfall too small to account for the initial random imbalance. Finally, gaps of odd length between descents control the extra distance gained by a moving entry. The argument uses no numerical enumeration.
+We study $\Pop$ on independent uniform $(0,1)$ labels at the sites of $\Z$. The initial decreasing runs are almost surely finite. At a fixed cut, each threshold separates the labels into low and high. After the first pass the left side can gain at most one low label in any two consecutive passes. If the cumulative shortfall from this maximum stayed bounded at a threshold below $1/2$, some sites would permanently hold the same label. At each fixed site the distribution of the permanent label, counted only when one exists, would be Lebesgue measure restricted to an interval $(a,1-a)$.
+
+Our backward paths in Section~\ref{sec:path} build on the pop-stop lemma of Bauer and Copenhaver \cite{bc}. We keep the threshold fixed even when the label being traced changes. Counting crossings of pairs gives an upper bound on the concentration of permanent labels near $a$. We sharpen it by partitioning the label interval into slices in Section~\ref{sec:count}. Applying the bound at two spatial scales forces the shortfall to be too small to account for the initial random imbalance. This contradiction yields the pivot estimate. Section~\ref{sec:finite} then proves Theorem~\ref{main} by averaging over finite permutations.
+
 
 \section{Cuts and cumulative counts}\label{sec:cuts}
-Let $X_s(i)$ denote the label at site $i$ after $s$ passes, with $X_0(i)=U_i$. A cut $i$ separates sites $i$ and $i+1$. Let $d_s(i)=\ind\{X_s(i)>X_s(i+1)\}$. Each descent in an output occurs between two old runs, at least one nonsingleton. Thus a cut is never a descent in consecutive rows, and three successive output descents are impossible, since the two intervening sites would have been consecutive singleton runs. Once the smaller of two labels is to the left of the larger one, it stays to its left. Two labels therefore cross at most once.
+Let $(U_i)_{i\in\Z}$ be independent uniform labels on $(0,1)$. Write $X_s(i)$ for the label at site $i$ after $s$ passes, with $X_0(i)=U_i$. A cut $i$ separates sites $i$ and $i+1$. Let $d_s(i)=\ind\{X_s(i)>X_s(i+1)\}$. Each descent in an output occurs between two old runs, at least one nonsingleton. Thus a cut is never a descent in consecutive rows, and three successive output descents are impossible, since the two intervening sites would have been consecutive singleton runs. Once the smaller of two labels is to the left of the larger one, it stays to its left. Two labels therefore cross at most once.
 
 Throughout the proof labels are distinct and avoid all fixed threshold values used in countable families, almost surely. The marginal law at every site at each fixed time is uniform. Indeed, for a Borel set $B$ sum over the possible origins of the label at zero. Translation invariance converts the sum into $\sum_j\pr(U_0\in B,\ U_0\text{ is at }j\text{ at time }s)=|B|$.
 
@@ -343,42 +349,31 @@ by the strong law on both half-lines. Since the gains after the first pass are b
 \end{equation}
 is arbitrarily small.
 
-\subsection{Conclusion on the infinite line}
+\subsection{Motion on the infinite line}
+\begin{prop}\label{infinite}
+Almost surely, simultaneously for all initial sites, a label below $1/2$ eventually moves strictly left in every pass, and a label above $1/2$ eventually moves strictly right in every pass. For each label the absolute displacement divided by time tends to one.
+\end{prop}
+\begin{proof}
 For any fixed positive integer $C$, almost surely the absolute displacement up to time $t$ of every label ending in $[-Ct,Ct]$ is at most $t+o(t)$, uniformly. For fixed $r\ge1$ its path from row one is inside $[-(C+2)t,(C+2)t]$. The initial runs meeting this interval have maximum length $o(t)$ by their factorial tails. Apply Lemma~\ref{record} from $r$ to $t$ with $J=[-(C+4)t,(C+4)t]$, and bound $V_r(J)$ by \eqref{localV}. The spatial ergodic theorem bounds its limsup after division by $t$ by $2(C+4)$ times \eqref{smallV}. The displacement through row $r$ is $o(t)$. Use a countable sequence of $r$ with \eqref{smallV} tending to zero.
 
 Fix a rational $q<1/2$. Uniformly for $|i|\le Ct$, newly arrived low labels on the left of cut $i$ started in $(i,i+t+o(t)]$. The net gain is at most the number of low labels that started on the right and finish on the left. Each such label crosses this cut. At the crossing it lands within two sites of the cut, or within the initial run on the first pass. Its position at time $t$ therefore lies in a fixed larger linear window, so the uniform displacement estimate applies. Thus
 \[
  H_t(i,q)-H_0(i,q)\le qt+o(t)
 \]
-by the uniform strong law for intervals in a linear window, obtained by subtracting two prefix sums. At a site satisfying $B_q(i,t)$ the gain is at least $t/2-O(\log t)$ by Lemma~\ref{local} and Borel--Cantelli applied to windows of size proportional to $t$. The same estimate holds for a pivot center at most $q$, by using its preceding singleton row. These alternatives exhaust all cases in which a label at most $q$ does not move left. Both are impossible for large $t$. Taking countably many $C,q$ and reflecting proves eventual strict motion of all labels. The displacement estimate above then gives speed one, proving Theorem~\ref{infinite}.
+by the uniform strong law for intervals in a linear window, obtained by subtracting two prefix sums. At a site satisfying $B_q(i,t)$ the gain is at least $t/2-O(\log t)$ by Lemma~\ref{local} and Borel--Cantelli applied to windows of size proportional to $t$. The same estimate holds for a pivot center at most $q$, by using its preceding singleton row. These alternatives exhaust all cases in which a label at most $q$ does not move left. Both are impossible for large $t$. Taking countably many $C,q$ and reflecting proves eventual strict motion of all labels. The displacement estimate above then gives speed one.
+\end{proof}
 
-\section{Finite inputs and exponential tails}\label{sec:tails}
-Generate a uniform permutation by ranking $U_1,\ldots,U_n$. Fix $\eta>0$ and choose $r\ge1$ with \eqref{smallV} less than $\eta/4$. We claim
-\begin{equation}\label{exp}
- \pr\{V_r([1,n-1])>\eta n\}\le e^{-c_\eta n}
-\end{equation}
-for some $c_\eta>0$ and large $n$.
+\newpage
+\section{Proof of Defant's conjecture}\label{sec:finite}
+We pass from the infinite line to a uniform permutation by ranking $U_1,\ldots,U_n$. Write $V_r=V_r([1,n-1])$ and let $W_r$ be the sum on the right of \eqref{localV} over these cuts in the finite permutation. We first bound the expected sorting time using just the mean of $V_r$. For the next proposition, number positions and ranks from zero and shift the cut indices accordingly.
 
-Here is the finite-range approximation needed for this estimate. Beyond row one the update of a site uses only sites at distance at most two. Thus the summand in \eqref{localV} at an interior cut $i$ is determined by the first output row within distance $2r+4$ of $i$. Look for an initial ascent in each of the next $B$ cuts on either side of that interval. If both exist, the initial runs needed to compute the summand are enclosed by them, so the finite and infinite values agree and are computable from this fixed window. If either is missing, use the upper bound three. This bounded function of a fixed window has expectation at most $\eta/4+6/(B+1)!$. Fix $B$ so this is below $\eta/2$. There are only a bounded number of boundary sites to charge separately. Split the remaining sites into residue classes with spacing larger than the window length. In each class the upper bounds are independent because they use disjoint deterministic windows of the initial independent labels. Hoeffding's inequality and a union bound over the fixed number of classes prove \eqref{exp}.
-
-Set $\eta=\eps/10$. Except on an event exponentially small in $n$, some entry starts within the first $\lceil\eta n\rceil$ sites and has rank at least $(1-\eta)n$. Indeed the chance that the prefix misses all such ranks is at most $(1-\eta)^{\lceil\eta n\rceil}$. The longest initial descending run has length at most $\eta n$ except with probability at most $n/\lfloor\eta n\rfloor!$. By row $r$ the chosen entry is consequently at position at most $2\eta n+2r+1$, still far from its final position. Use Lemma~\ref{record} from row $r$ to the sorted row with all cuts, and \eqref{exp}. Outside the stated exceptional events,
-\[
- T_n\ge (1-4\eta)n-O(r)>(1-\eps)n
-\]
-for large $n$. This proves the upper bound on the probability of a fractional saving.
-
-For the reverse bound fix an integer $k>1/(1-\eps)$. Divide the positions into $k$ consecutive blocks of nearly equal lengths and require each block to contain precisely its own ranks. The probability is the reciprocal of a multinomial coefficient, hence at least $k^{-n}$. No reversal ever crosses a block boundary. The worst-case bound \cite{ungar} sorts all blocks in parallel in at most $\lceil n/k\rceil-1$ passes. The same worst-case bound on the whole input gives the moment conclusions of Theorem~\ref{main}.
-
-\section{A finite criterion for the mean}\label{sec:finite}
-The following direct estimate removes any need for exponential concentration when deducing just the mean. For a uniform permutation of size $n$, write $V_r=V_r([1,n-1])$ and let $U_r$ be the sum in \eqref{localV} on the same interval. In this section only, number positions and ranks from zero, and shift the cut indices accordingly.
-
-\begin{prop}\label{averaging}
+\begin{prop}[Averaging over a prefix]\label{averaging}
 For integers $c,r\ge1$ and $n>2(c+1)$,
 \[
  \frac{\E T_n}{n}\ \ge\
  1-\frac{2}{c}-\frac{1+2(c+1)+2r}{n}-\frac{\E V_r}{n}.
 \]
-In particular, suppose that for each integer $c>0$ there is an $R$ such that, for all sufficiently large $n$, some $1\le r\le R$ satisfies $c\,\E U_r\le n$. Then $\E T_n/n\to1$.
+In particular, suppose that for each integer $c>0$ there is an $R$ such that, for all sufficiently large $n$, some $1\le r\le R$ satisfies $c\,\E W_r\le n$. Then $\E T_n/n\to1$.
 \end{prop}
 \begin{proof}
 Set $k=c+1$. Let $i$ maximize the rank in the first $k$ positions, and let $A$ count ranks larger than $\pi(i)$. Any fixed position outside this prefix beats all $k$ prefix entries with probability $1/(k+1)$ by symmetry. Thus $\E A\le n/c$. Let $B$ be the event that position $k$ beats all positions strictly between $k$ and $2k$. Its probability is $1/k\le1/c$.
@@ -387,17 +382,67 @@ Off $B$ some $k<j<2k$ has $\pi(k)<\pi(j)$. The first reversal of the entry at $i
 \[
  n\le 1+A+2k+2r+T_n+V_r+n\ind_B.
 \]
-Take expectations. Under the stated criterion the normalized mean is eventually at least $1-4/c$ for every $c$. The upper bound follows from $T_n\le n-1$.
+Taking expectations and dividing by $n$ gives the displayed inequality. Under the stated criterion, use $V_r\le W_r$ and $r\le R$ to obtain $\liminf_{n\to\infty}\E[T_n]/n\ge1-3/c$. Let $c$ tend to infinity and use $T_n\le n-1$.
 \end{proof}
 
-The hypothesis of Proposition~\ref{averaging} holds by \eqref{smallV} and the same bounded-window approximation used to prove \eqref{exp}, now taking only expectations. In particular this second route to the mean needs no independence between the exceptional events and the odd gaps.
+\begin{proof}[Proof of Theorem~\ref{main}]
+Fix an integer $c\ge1$. By \eqref{smallV} we can choose a fixed $r\ge1$ for which the expected summand on the line is less than $1/(4c)$. We show that $\E W_r\le n/c$ for all sufficiently large $n$.
 
-\begin{proof}[Proof of Theorem~\ref{pivotcriterion}]
-Couple all finite inputs with the line using independent labels and one additional independent uniform variable $U\in(0,1)$. Mark position $\lfloor nU\rfloor$ and place the origin of the line there, restricting to $n$ positions and taking ranks. Conditional on the mark, the ranking is uniform. For any fixed $r\ge1$, whether the mark is a pivot eventually agrees almost surely with the corresponding event at the origin on the line. Both distances to the boundary tend to infinity, and only finitely many initial runs can influence a given site in a fixed number of steps. More explicitly, agreement on a run and its two neighbors propagates to every position in that run, so induction gives local agreement for each fixed time. Hence
+After the first pass the update of a site uses only sites within distance two. Thus the summand in $W_r$ at an interior cut $i$ is determined by the first output row within distance $2r+4$ of $i$. Look for an initial ascent in each of the next $B$ cuts on either side of that interval. If both exist, they enclose every initial run needed to compute the summand. Hence its finite and infinite values agree and can be computed from this fixed window. If either ascent is missing, use the upper bound three. Each string of $B$ consecutive cuts has no ascent with probability $1/(B+1)!$. The resulting local upper bound has expectation at most
+\[
+ \E\bigl[p_r(0)+p_{r+1}(0)+h_r(0)\bigr]+\frac{6}{(B+1)!}.
+\]
+Choose $B$ so that this is less than $1/(2c)$. Only $O(r+B)$ cuts near the boundaries have incomplete windows, and each contributes at most three. Thus $\E W_r\le n/(2c)+O(r+B)\le n/c$ for large $n$. Proposition~\ref{averaging} now gives $\E[T_n]/n\to1$.
+\end{proof}
+
+\newpage
+\section{Further results for finite permutations}\label{sec:tails}
+\subsection{The probability of saving a fixed fraction of the passes}
+The local upper bounds used in the proof of Theorem~\ref{main} also give a concentration estimate.
+
+\begin{prop}[Exponential bounds]\label{tails}
+For every $0<\eps<1$ there are $c_\eps,C_\eps>0$ such that for all sufficiently large $n$,
+\[
+ e^{-C_\eps n}\ \le\ \pr\{T_n\le(1-\eps)n\}\ \le\ e^{-c_\eps n}.
+\]
+Consequently $T_n/n\to1$ in probability and in every finite $L^p$, $p\ge1$.
+\end{prop}
+\begin{proof}
+Fix $\eta>0$ and choose $r\ge1$ so that \eqref{smallV} is less than $\eta/4$. Choose $B$ as in the proof of Theorem~\ref{main}, now making the mean of each local upper bound less than $\eta/2$. We claim
+\begin{equation}\label{exp}
+ \pr\{V_r([1,n-1])>\eta n\}\le e^{-c_\eta n}
+\end{equation}
+for some $c_\eta>0$ and all sufficiently large $n$. Indeed, $V_r\le W_r$. Split the interior cuts into residue classes with spacing larger than the window length. Within each class the upper bounds are independent since they use disjoint windows of the initial labels. Hoeffding's inequality bounds the probability that any given class average exceeds $3\eta/4$ by an exponentially small quantity. A union bound over the fixed number of classes and the bounded contribution from the boundary cuts give \eqref{exp}.
+
+Set $\eta=\eps/10$. Except on an event exponentially small in $n$, some entry starts within the first $\lceil\eta n\rceil$ sites and has rank at least $(1-\eta)n$. Indeed the chance that the prefix misses all such ranks is at most $(1-\eta)^{\lceil\eta n\rceil}$. The longest initial descending run has length at most $\eta n$ except with probability at most $n/\lfloor\eta n\rfloor!$. By row $r$ the chosen entry is consequently at position at most $2\eta n+2r+1$, still far from its final position. Use Lemma~\ref{record} from row $r$ to the sorted row with all cuts, and \eqref{exp}. Outside the stated exceptional events,
+\[
+ T_n\ge (1-4\eta)n-O(r)>(1-\eps)n
+\]
+for large $n$. This proves the upper bound on the probability of a fractional saving.
+
+For the reverse bound fix an integer $k>1/(1-\eps)$. Divide the positions into $k$ consecutive blocks of nearly equal lengths and require each block to contain precisely its own ranks. The probability is the reciprocal of a multinomial coefficient, hence at least $k^{-n}$. No reversal ever crosses a block boundary. The worst-case bound \cite{ungar} sorts all blocks in parallel in at most $\lceil n/k\rceil-1$ passes. This proves the lower bound with $C_\eps=\log k$. Finally, $0\le T_n/n\le1$, so for $1\le p<\infty$,
+\[
+ \E\bigl[|T_n/n-1|^p\bigr]\le \eps^p+\pr\{T_n\le(1-\eps)n\}.
+\]
+Letting $n\to\infty$ and then $\eps\downarrow0$ gives the stated convergence.
+\end{proof}
+
+\subsection{A finite pivot criterion}
+The finite part of the proof can be isolated from the infinite model. Let $P_{n,r}$ be the number of centers of decreasing runs of length three in a uniform permutation after $r$ passes, counted before the next pass.
+
+\begin{prop}\label{pivotcriterion}
+Suppose that for every integer $c\ge1$, for all sufficiently large $r$, and for all sufficiently large $n$ depending on $c,r$, one has
+\[
+ c\,\E P_{n,r}\le n.
+\]
+Then the mean limit of Theorem~\ref{main} and the bounds of Proposition~\ref{tails} hold.
+\end{prop}
+\begin{proof}
+Couple all finite inputs with the line using independent labels and one additional independent uniform variable $U\in(0,1)$. Mark position $1+\lfloor nU\rfloor$ in $[n]$ and place the origin of the line there. Restrict the labels to these $n$ positions. Conditional on the mark, their ranks form a uniform permutation. We compare the labels before ranking, since taking ranks preserves all comparisons. For any fixed $r\ge1$, whether the mark is a pivot eventually agrees almost surely with the corresponding event at the origin on the line. Both distances to the boundary tend to infinity, and only finitely many initial runs can influence a given site in a fixed number of steps. More explicitly, agreement on a run and its two neighbors propagates to every position in that run, so induction gives local agreement for each fixed time. Hence
 \[
   \lim_{n\to\infty}\E P_{n,r}/n=\E p_r(0).
 \]
-The pivot hypothesis thus implies $\E p_r(0)\to0$. The median height argument in Section~\ref{sec:gap} is independent of the stationary-site analysis. It gives small Ces\`aro means for $\E h_r(0)$, so we can select $r$ satisfying the required smallness in \eqref{smallV}. The entire proof in Section~\ref{sec:tails} now applies.
+The pivot hypothesis thus implies $\E p_r(0)\to0$. The median height argument in Section~\ref{sec:gap} is independent of the stationary-site analysis. It gives small Ces\`aro means for $\E h_r(0)$, so we can select $r$ satisfying the required smallness in \eqref{smallV}. The proofs of Theorem~\ref{main} and Proposition~\ref{tails} now apply.
 \end{proof}
 
 \paragraph{A finite route used in the formalization.}
@@ -405,9 +450,9 @@ For clarity we give an outline of how the finite criterion can also be proved wi
 \[
  \sum_{s=0}^{b^3-1}\E H_{n,s}\le 10 b^2 n.
 \]
-It uses the finite median height recursion and a grid of spacing $b^2$. Sampling ranks without replacement makes the increments of the centered initial height at different sites nonpositively correlated. Bounding the second moments at the grid points and allowing for the two boundaries gives the displayed estimate. A single time with small expected $U_r$ can then be chosen in the latter part of the range, since the pivot condition holds for all the finitely many times under consideration once $n$ is large.
+It uses the finite median height recursion and a grid of spacing $b^2$. Sampling ranks without replacement makes the increments of the centered initial height at different sites nonpositively correlated. Bounding the second moments at the grid points and allowing for the two boundaries gives the displayed estimate. A single time with small expected $W_r$ can then be chosen in the latter part of the range, since the pivot condition holds for all the finitely many times under consideration once $n$ is large.
 
-For $1\le r\le R$, transposing two input positions changes $U_r$ by at most $228R+216$. To see why such a bound can hold even for arbitrarily long initial runs, trace separated discrepancies in the descent bits back to row one. Each ancestor there is an ascent in the initial row. In an unchanged part of the input, two sufficiently distant such ascents delimit a common first-pass output. They preclude a third discrepancy sufficiently far inside. Counting the neighborhoods of the two changed positions and of the outermost discrepancies gives a bound linear in $R$. The formal proof derives exponential concentration by successive averaging over uniform swaps. This estimate is uniform over the bounded choices of the reference time.
+For $1\le r\le R$, transposing two input positions changes $W_r$ by at most $228R+216$. To see why such a bound can hold even for arbitrarily long initial runs, trace separated discrepancies in the descent bits back to row one. Each ancestor there is an ascent in the initial row. In an unchanged part of the input, two sufficiently distant such ascents delimit a common first-pass output. They preclude a third discrepancy sufficiently far inside. Counting the neighborhoods of the two changed positions and of the outermost discrepancies gives a bound linear in $R$. The formal proof derives exponential concentration by successive averaging over uniform swaps. This estimate is uniform over the bounded choices of the reference time.
 
 \begin{thebibliography}{9}
 \bibitem{bc} M. Bauer and K. Copenhaver. A new lower bound for deterministic pop-stack-sorting. \emph{European Journal of Combinatorics} 124 (2025), \href{https://doi.org/10.1016/j.ejc.2024.104046}{104046}. \href{https://arxiv.org/abs/2307.08188}{arXiv:2307.08188}.

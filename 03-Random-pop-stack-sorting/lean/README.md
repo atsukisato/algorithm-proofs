@@ -1,21 +1,25 @@
-# Lean proof for random pop-stack sorting
+# Lean proof of Defant’s conjecture on pop-stack sorting
 
 [Paper](../paper/main.pdf) · [Independent specification](Challenge.lean) · [Main proof](PopStack/Defant.lean) · [Infinite process](PopStack/Infinite.lean) · [Metadata](formalization.yaml)
 
 The project uses Lean 4.36.0 and mathlib v4.36.0. All declarations below are in the namespace `PopStack`. The main statement has no assumptions.
 
-## Results
+## Theorem 1 · Defant’s conjecture
+
+[PopStack.defant_conjecture](PopStack/Defant.lean#L62) proves that $\mathbb E[T_n]/n$ tends to $1$ for uniform permutations. This raises the 2025 lower bound of $0.600$ to the sharp value $1$. The [comparison table](../README.md) gives the earlier bounds.
+
+## Correspondence with the paper
 
 | Paper | Lean declaration | Content |
 | --- | --- | --- |
-| Section 1 | [finite_bounds](PopStack/Main.lean) | The hitting time is least, is at most $n-1$, and satisfies the lower bound on the chance of a fractional saving. |
-| Theorem 1 | [main_theorem](PopStack/Defant.lean) | The mean divided by $n$ tends to one. Both exponential bounds hold for each $0<\varepsilon<1$. |
-| Theorem 1 | [convergence](PopStack/Defant.lean) | The normalized sorting time converges to one in probability and in every finite $L^p$ with $p\ge1$. |
-| Defant’s Conjecture 4.3 | [defant_conjecture](PopStack/Defant.lean) | The mean limit alone. |
-| Theorem 2 | [IID.infinite_motion](PopStack/Infinite.lean) | On a single full-measure event, all initial labels eventually move strictly in the stated direction and have absolute speed one. |
-| Theorem 3 | [pivot_criterion](PopStack/Main.lean) | The finite implication from `SparsePivots`. The theorem [sparse_pivots](PopStack/Defant.lean) proves its premise. |
+| Theorem 1 | [defant_conjecture](PopStack/Defant.lean#L62) | The normalized mean tends to one. |
+| Proposition 8 | [IID.infinite_motion](PopStack/Infinite.lean) | Almost surely all labels on the line eventually move strictly in the stated direction and have absolute speed one. |
+| Section 1 and Proposition 10 | [finite_bounds](PopStack/Main.lean) | The hitting time is least, is at most $n-1$, and satisfies the lower bound on the chance of a fractional saving. |
+| Theorem 1 and Proposition 10 | [main_theorem](PopStack/Defant.lean) | The mean limit together with both exponential bounds for each $0<\varepsilon<1$. |
+| Proposition 10 | [convergence](PopStack/Defant.lean) | Convergence in probability and in every finite $L^p$ with $p\ge1$. |
+| Proposition 11 | [pivot_criterion](PopStack/Main.lean) | The finite implication from `SparsePivots`. The theorem [sparse_pivots](PopStack/Defant.lean) proves its premise. |
 
-The full library also proves [shortfall_diverges and no_permanent_site](PopStack.lean), the assertions of Proposition 8. The integer-valued deficit is twice the shortfall of the paper.
+The full library also proves [shortfall_diverges and no_permanent_site](PopStack.lean), the assertions of Proposition 6. The integer-valued deficit is twice the shortfall of the paper.
 
 ## Checking the statements
 
@@ -30,7 +34,7 @@ From the project directory containing this README, run
 ../verify.sh --full
 ```
 
-The first command builds the library with warnings treated as errors and runs [CheckMain.lean](CheckMain.lean). The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. The full command also builds the manuscript and runs [CheckStatements.lean](CheckStatements.lean). The standalone comparison covers the three finite statements in [comparator.json](comparator.json). The local solution export also includes Theorem 2 for replay by leanchecker and con-ron. The independent comparison does not specify the infinite process.
+The first command builds the library with warnings treated as errors and runs [CheckMain.lean](CheckMain.lean). The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. The full command also builds the manuscript and runs [CheckStatements.lean](CheckStatements.lean). The standalone comparison covers the three finite statements in [comparator.json](comparator.json). The local solution export also includes Proposition 8 for replay by leanchecker and con-ron. The independent comparison does not specify the infinite process.
 
 ## Proof structure
 
