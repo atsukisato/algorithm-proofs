@@ -1,0 +1,93 @@
+version: "v0.4"
+project:
+  name: "Sorting by length-weighted reversals for all exponents"
+  description: >-
+    A move reverses a contiguous interval of an unsigned permutation at
+    cost equal to its length raised to a nonnegative real exponent.
+    We give matching bounds for the worst case and uniform mean, with
+    absolute constants, and a simultaneous exponential probability bound.
+    The sublinear range has order n log n for every fixed positive exponent
+    below one.
+  authors: ["Atsuki Sato"]
+  license: "MIT"
+  responsible_maintainers: ["Atsuki Sato"]
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68P10", "05A05"]
+sources:
+  - title: "Sorting by length-weighted reversals for all exponents"
+    authors: ["Atsuki Sato"]
+    type: "paper"
+    license: "MIT"
+    location: "04-Sorting-by-length-weighted-reversals/paper/main.tex"
+    relationship: "formalizes"
+    note: "Theorem 1, its fixed-exponent table and the extrema in the problem setting."
+  - title: "Improved bounds on sorting by length-weighted reversals"
+    authors: ["Michael A. Bender", "Dongdong Ge", "Simai He", "Haodong Hu", "Ron Y. Pinter", "Steven Skiena", "Firas Swidan"]
+    type: "paper"
+    id: "https://doi.org/10.1016/j.jcss.2007.08.008"
+    relationship: "background"
+    note: "Power costs, sorting algorithms and the gap for permutations in Table 1."
+  - title: "On the properties of sequences of reversals that sort a signed permutation"
+    authors: ["Anne Bergeron", "Cédric Chauve", "Tzvika Hartman", "Karine St-Onge"]
+    type: "paper"
+    relationship: "background"
+    note: "JOBIM 2002, pages 99–108. Section 4 treats the commutation of reversals."
+  - title: "Sorting by block-reversals: closing the gap"
+    authors: ["László Kozma"]
+    type: "paper"
+    id: "https://arxiv.org/abs/2611.25842"
+    relationship: "background"
+    note: "The linear exponent. We recover the bound via restrictions."
+related_formalizations: []
+status:
+  scope: >-
+    The four comparison targets include the full uniform theorem, its
+    simultaneous probability assertion, all fixed exponents and attainment
+    of both extrema. Counts concern the solution and its dependencies.
+    The standalone specification has four separate statement placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI GPT-6"]
+      framework: "Codex"
+      tool_setup: "Lean 4.36.0, Lake, mathlib v4.36.0, leanchecker and con-ron."
+      cost:
+        wall_time: "Not tracked separately"
+        spend_usd: "not tracked"
+        hardware: "Linux workspace"
+      prompting_notes: "Determine the worst-case order, write the uniform result as the sole main theorem, and formalize it."
+  spend_usd: "not tracked"
+  notes: >-
+    Atsuki Sato selected the problem and directed the project. OpenAI Codex
+    developed the argument, prepared the manuscript, wrote the Lean proof
+    and ran the checks.
+fidelity:
+  divergences: >-
+    The Lean labels start at zero. A legal path records the lengths of
+    actual contiguous reversals. The theorem bounds the mean below by
+    F/10^10 and the maximum above by 10^5 F for all n at least two.
+    The simultaneous failure probability is at most 2^(-floor(n/3840))
+    for n at least 122880. The paper uses asymptotic notation. The comparison
+    does not cover historical priority or reference attribution.
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    The four targets matched the standalone specification. The proofs
+    passed axiom checks, leanchecker and con-ron replay. No independent
+    human review is claimed.
+alignment:
+  namespace: "Reversals"
+  statements:
+    - source: "Theorem 1 including the simultaneous probability bound"
+      lean: "Reversals.main_theorem"
+    - source: "Fixed-exponent table following Theorem 1"
+      lean: "Reversals.fixed_exponent"
+    - source: "Attainment of the minimum in the definition of D"
+      lean: "Reversals.optimal_spec"
+    - source: "Attainment of the maximum in the definition of B"
+      lean: "Reversals.worst_spec"

@@ -1,0 +1,36 @@
+name: Reversals Palomar preflight
+
+on:
+  # Run before this workflow is available for manual dispatch on main.
+  push:
+    branches: [project/04-weighted-reversals]
+  workflow_dispatch:
+    inputs:
+      maintainer:
+        description: I am a responsible author or maintainer of the Reversals formalization
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    if: >-
+      github.event.repository.private == false &&
+      ((github.event_name == 'workflow_dispatch' && inputs.maintainer) ||
+       (github.event_name == 'push' && github.repository == 'atsukisato/algorithm-proofs' &&
+        github.actor == 'atsukisato' && contains(github.event.head_commit.message, '[palomar-preflight]')))
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+      request_id: preflight004
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        {"project_path":"04-Sorting-by-length-weighted-reversals/lean",
+         "comparator_config_path":"04-Sorting-by-length-weighted-reversals/lean/comparator.json",
+         "authorization_relationship":"I am a responsible author or maintainer"}
